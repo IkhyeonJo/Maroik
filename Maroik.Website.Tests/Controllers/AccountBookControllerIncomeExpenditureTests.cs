@@ -29,7 +29,7 @@ public class AccountBookControllerIncomeExpenditureTests(MaroikWebApplicationFac
     private Task<AuthenticatedSession> LoginAsync() =>
         AuthenticatedSessionHelper.LoginAsync(factory, _client, Email, "UserPassword1!", Role.User, TestContext.Current.CancellationToken);
 
-    /// <summary>Adds (without saving) an asset of <see cref="Email"/> named <paramref name="productName"/>, unless it already exists.</summary>
+    /// <summary>Adds and saves an asset of <see cref="Email"/> named <paramref name="productName"/>, unless it already exists.</summary>
     private static void SeedAssetIfMissing(ApplicationDbContext db, string productName = AssetProductName)
     {
         if (db.Assets.Any(a => a.AccountEmail == Email && a.ProductName == productName)) return;
@@ -100,7 +100,7 @@ public class AccountBookControllerIncomeExpenditureTests(MaroikWebApplicationFac
             // "transfer"-classified expenditures (moving money between two assets). Setting it
             // to the same value as PaymentMethod — which the real CreateExpenditure flow never
             // does for a non-transfer category like this one — would make
-            // AdjustAssetBalancesAsync deposit and withdraw the *same* asset on revert, net-zero.
+            // Expenditure.BalanceMovements deposit and withdraw the *same* asset on revert, net-zero.
             MyDepositAsset = null,
             Created = DateTime.UtcNow,
             Updated = DateTime.UtcNow
@@ -498,7 +498,7 @@ public class AccountBookControllerIncomeExpenditureTests(MaroikWebApplicationFac
         Assert.Equal("""{"result":true,"suggestion":{"mainClass":"ConsumerSpending","subClass":"TransportationCost"}}""", second);
     }
 
-    /// <summary>Content that matches none of the user's rows succeeds with no suggestion (null), so the form shows nothing.</summary>
+    /// <summary>Content without a letter or a digit succeeds with no suggestion (null), so the form shows nothing.</summary>
     [Fact]
     public async Task SuggestExpenditureClass_NothingMatches_ReturnsNoSuggestion()
     {

@@ -1,9 +1,10 @@
 /**
  * Shared layout script for the **anonymous** (public / signed-out) area.
  *
- * Loaded once on every public page by `Views/Shared/_Layout.cshtml`. Same three
- * cross-cutting concerns as the admin / user layout scripts, plus the top-bar
- * "Login" link:
+ * Loaded once on every public page by `Views/Shared/_Layout.cshtml`, before the
+ * page's own script. It puts the runtime checks (`check`, `onReply`, `byId`,
+ * `fieldValue`, …) on `window` and provides the same three cross-cutting concerns
+ * as the admin / user layout scripts, plus the top-bar "Login" link:
  *
  *   1. Session-expiry recovery — any unhandled AJAX error redirects to the
  *      anonymous dashboard.
@@ -12,9 +13,9 @@
  *      POST is in flight and re-enabled when the last one finishes.
  *
  * Like every script under `TypeScripts/`, the whole file body is wrapped in an
- * IIFE and has no `import` / `export`. Every jQuery handler is namespaced
- * (`.<name>._Layout`) and bound with `.off(...).on(...)` so re-running the
- * script can never stack duplicates.
+ * IIFE and has no `import` / `export`. Every jQuery handler is bound with
+ * `.off(...).on(...)` (the document / window ones namespaced `.<name>._Layout`)
+ * so re-running the script can never stack duplicates.
  */
 (function() {
     // --- Runtime checks (window.check, onReply, byId, fieldValue, …) -------------
@@ -255,8 +256,8 @@
         void $.ajax({
             url: "/Dashboard/CultureManagement",
             type: "POST",
-            // Anti-forgery token from MVC's hidden input; `.val()` is a union, so
-            // narrow it to `string` for the request header.
+            // Anti-forgery token from MVC's hidden input, read through `fieldValue`
+            // (which throws when the input is missing or holds no single text value).
             headers: { "RequestVerificationToken": window.fieldValue($("input[name=\"__RequestVerificationToken\"]")) },
             dataType: "json",
             data: paramValue,

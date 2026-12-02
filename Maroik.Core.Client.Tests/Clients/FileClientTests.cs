@@ -99,7 +99,6 @@ public class FileClientTests
         }
     }
 
-    /// <summary>Returns a fixed status + plain-text body, like Maroik.FileStorage's <c>BadRequest(error)</c>.</summary>
     /// <summary>Fails every request as an unreachable storage service would.</summary>
     private sealed class ThrowingHandler : HttpMessageHandler
     {
@@ -108,6 +107,7 @@ public class FileClientTests
             => throw new HttpRequestException("connection refused");
     }
 
+    /// <summary>Returns a fixed status + plain-text body, like Maroik.FileStorage's <c>BadRequest(error)</c>.</summary>
     private sealed class RefusingHandler(HttpStatusCode status, string body) : HttpMessageHandler
     {
         /// <inheritdoc />
@@ -316,7 +316,7 @@ public class FileClientTests
         Assert.True(legacy);
     }
 
-    /// <summary>Empty input, an unsafe path and a transport error are all <see cref="FileUploadResult.Failed"/>.</summary>
+    /// <summary>Empty input and an unsafe path are both <see cref="FileUploadResult.Failed"/>.</summary>
     [Fact]
     public async Task UploadWithResultAsync_ReturnsFailed_ForEmptyInputAndUnsafePath()
     {

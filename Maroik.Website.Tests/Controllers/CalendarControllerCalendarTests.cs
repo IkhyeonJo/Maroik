@@ -236,9 +236,9 @@ public class CalendarControllerCalendarTests(MaroikWebApplicationFactory factory
     }
 
     /// <summary>
-    /// CreateCalendar's JSON response echoes back the client-submitted request object (still
-    /// carrying <c>Id = 0</c>), not the newly-persisted entity, so the real database ID has to
-    /// be looked up via <c>GetCalendars</c> instead.
+    /// Looks up the real database ID of the calendar named <paramref name="name"/> via
+    /// <c>GetCalendars</c>. (CreateCalendar's JSON response used to echo the request with
+    /// <c>Id = 0</c>; it now carries the real id, see <c>CreateCalendar_ResponseCarriesTheRealIdOfTheNewCalendar</c>.)
     /// </summary>
     private async Task<long> FindCalendarIdByNameAsync(AuthenticatedSession session, string name)
     {

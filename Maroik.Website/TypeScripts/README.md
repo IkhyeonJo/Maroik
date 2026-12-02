@@ -80,7 +80,7 @@ $ npm run build
 Runs `tsc`, which (re)writes
 `wwwroot/{area}/custom/{Feature}/{Page}/js/site.js` for every matching `.ts`, then
 `minify-client-scripts.mjs`, which overwrites each of them with its terser-minified version (it prints one
-`minify: 22 site.js minified, … bytes` line). **A clean build prints nothing and just
+`minify: 25 site.js minified, … bytes` line). **A clean build prints nothing and just
 returns to the prompt.** A type error
 prints `path/file.ts(line,col): error TS####: <message>` and exits non-zero — fix
 the `.ts` and re-run.
@@ -95,17 +95,12 @@ $ npm test
 ```
 
 This first re-runs `npm run build` (an automatic `pretest` step), then runs the
-Vitest + jsdom suite in `TypeScripts.Tests/`. A successful run ends with:
+Vitest + jsdom suite in `TypeScripts.Tests/`. A successful run ends with a
+`Test Files … passed` / `Tests … passed` summary in which every file and every test passed
+(no `failed` count).
 
-```
- Test Files  22 passed (22)
-      Tests  58 passed (58)
-```
-
-While it runs you will also see ~30 lines of
-`Not implemented: HTMLCanvasElement's getContext() ...` scroll past. **That is
-not a failure** — it is jsdom saying it has no `<canvas>` engine, which the
-Chart.js code brushes against. Only the `Test Files … passed` / `Tests … passed`
+jsdom has no `<canvas>` engine; the harness stubs `getContext` for the Chart.js code, so
+no "Not implemented" warning is printed for it. Only the `Test Files … passed` / `Tests … passed`
 summary at the end counts; a genuine failure prints `FAIL` and names the test.
 
 Run a subset while iterating:
@@ -117,14 +112,15 @@ up. Its own **`README.md`** has the details.
 
 ### If you skip this
 
-`dotnet build` still succeeds — with no `node_modules/` present the MSBuild target
-that would call `tsc` is a silent no-op — but no `wwwroot/**/site.js` is produced, so a
-host-run site (`dotnet run`, Fast Mode) serves pages without their custom scripts.
-Docker Compose builds are unaffected (see **Build integration**).
+A Debug `dotnet build` / `dotnet run` (Fast Mode included) still compiles the scripts, in a
+`node:22-alpine` container (`ClientScriptsInDocker`, see **Build integration**). A Release
+`dotnet build` with no `node_modules/` skips the MSBuild target that would call `tsc`, so no
+`wwwroot/**/site.js` is produced and a host-run site serves pages without their custom scripts.
+Docker Compose builds are unaffected.
 
 ---
 
-The 22 handwritten client scripts under `wwwroot/{admin,anonymous,user}/custom/**/js/site.js`
+The 25 handwritten client scripts under `wwwroot/{admin,anonymous,user}/custom/**/js/site.js`
 are authored here as TypeScript and compiled back to the exact same paths.
 
 ```
@@ -160,7 +156,7 @@ TS interfaces take **no** `I` prefix, unlike C# (Rider's TypeScript inspections 
 | Minify (release only)   | **terser** (`minify-client-scripts.mjs`)       | **5.51.2**              | Run by `npm run build` after `tsc`; top-level names kept, strings double-quoted. Not run by `build:debug` / `watch`.       |
 | Tests                   | **Vitest** + **jsdom** + real **jQuery 3.6.0** | 4.1.12 / 30.0.1 / 3.6.0 | See `../TypeScripts.Tests/`.                                                                                               |
 
-### `@types/*` — pinned to the runtime versions actually loaded by `Views/Shared/_Layout.cshtml`
+### `@types/*` — pinned to the runtime versions actually loaded by `Views/Shared/_Layout.cshtml` (jsTree and CodeMirror: by their page's view)
 
 | Loaded script (`wwwroot/{area}/…`)                  | Runtime version                   | Dev dependency                                                                                                                                                                                                                              |
 |-----------------------------------------------------|-----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -172,10 +168,10 @@ TS interfaces take **no** `I` prefix, unlike C# (Rider's TypeScript inspections 
 | `plugins/summernote/summernote-bs4.js`              | summernote 0.8.18                 | `@types/summernote@0.8.10` (latest published)                                                                                                                                                                                               |
 | `plugins/chart.js/Chart.min.js`                     | Chart.js 2.9.4                    | `@types/chart.js@2.9.41` — the 2.9.x line targets Chart.js v2; `@types/chart.js@4` is for v3+.                                                                                                                                              |
 | `plugins/fullcalendar/main.js`                      | FullCalendar 5.5.1                | `@fullcalendar/core@5.5.1` (installed type-only; global `<script>` build is used at runtime)                                                                                                                                                |
-| `plugins/moment/moment.min.js`                      | moment 2.30.1                     | `moment@2.30.1` (ships its own `.d.ts`; installed type-only). Bumped from 2.29.1 for CVE-2022-24785 / CVE-2022-31129; 2.30.1 is the last 2.x and a drop-in for global `<script>` use.                                                       |
+| `plugins/moment/moment.min.js`                      | moment 2.30.1                     | `moment@2.31.0` (ships its own `.d.ts`; installed type-only, the same 2.x API as the runtime's 2.30.1). The runtime was bumped from 2.29.1 for CVE-2022-24785 / CVE-2022-31129.                                                            |
 | `plugins/jstree/jstree.min.js` (user only)          | jsTree 3.3.17                     | none — the File Manager uses a small part of the API, hand-typed in `global.d.ts` (`JsTree*`).                                                                                                                                              |
 | `plugins/codemirror/codemirror.js` (user only)      | CodeMirror 5.60.0                 | none — the budget sheet's formula bar uses a small part of the API, hand-typed in `global.d.ts` (`CodeMirror*`); no language mode: the server's tokens are painted with `markText`.                                                         |
-| `js/mvc-grid/nonfactors-mvc-grid.js`                | NonFactors.Grid.Mvc6 companion JS | not on npm → hand-written ambient in `global.d.ts`                                                                                                                                                                                          |
+| `js/mvc-grid/nonfactors-mvc-grid*.js`               | NonFactors.Grid.Mvc6 8 companion JS | not on npm → hand-written ambient in `global.d.ts`                                                                                                                                                                                        |
 | `dist/js/adminlte.js`                               | AdminLTE 3.1.0                    | no types — the custom scripts never call the AdminLTE JS API directly                                                                                                                                                                       |
 
 `global.d.ts` declares the globals with no matching `@types`: `MvcGrid`, `FullCalendar`,
@@ -199,22 +195,23 @@ the emitted `site.js` is byte-for-byte the original **modulo**:
 None of that changes semantics. At migration time every one of the 22 files was proved
 equivalent by normalizing the pre-migration original and the compiled output to a
 whitespace-/semicolon-/comment-free token stream (minus the wrapper) and diffing — all matched.
-Two deliberate follow-up changes have since landed (see "Deliberate post-port changes" below):
-the `localizer.prevText` / `.nextText` casing fix, and removal of the dead `data.calendarEvent.calendarId`
-line from the two Calendar `select` handlers — so those files' compiled `site.js` no longer
-token-matches the pre-migration original, which is intentional. Going forward, `tsc` (types)
+Deliberate changes have since landed (see "Deliberate post-port changes" below, and the runtime
+checks under "Types: checked, not asserted"), so the compiled `site.js` files no longer
+token-match the pre-migration originals, which is intentional. Going forward, `tsc` (types)
 and `../TypeScripts.Tests` (behavior) are the guards; a plain `git diff wwwroot/**/site.js`
 shows exactly what a `.ts` edit changed in the output.
 
 ### Why an IIFE and no `Common/` module
 
-All 22 scripts stay plain global `<script>` files, exactly as today (`moduleDetection: "legacy"`,
-no `import`/`export` anywhere). Loading one `tsc` "program" over all 22 would otherwise collide
+All 25 scripts stay plain global `<script>` files (`moduleDetection: "legacy"`,
+no `import`/`export` anywhere). Loading one `tsc` "program" over all of them would otherwise collide
 on the many same-named top-level helpers (`localizer`, `ApplyAllowedOptions`, `base64ToBlob`,
 `ChangeCulture`, …). Wrapping each file's body in an IIFE isolates those scopes. This is safe
 here because **no Razor view uses an inline `on*=` handler** and **no script references another
-script's globals** — verified before starting. Shared helpers therefore stay duplicated
-per file (just typed); there is deliberately no shared module.
+script's globals** — verified before starting. Page helpers therefore stay duplicated
+per file (just typed); there is deliberately no shared module. The only shared code is the set of
+`window` helpers each role's `_Layout` script defines (`escapeHtml`, the runtime checks below), which
+loads before every page script.
 
 ### Types: checked, not asserted
 
@@ -268,8 +265,8 @@ handler returned `false` on another path.
 ### Deliberate post-port changes
 
 Two fixes on top of the byte-faithful port. Both are DOM/widget glue, not business rules,
-so they stay here and not in `Maroik.Core.*`. Every other `.ts` still compiles to its
-pre-migration `site.js` modulo the formatting listed above.
+so they stay here and not in `Maroik.Core.*`. (The runtime checks, the amount fields and every
+feature added since changed the compiled output further.)
 
 1. **`localizer.prevText` / `.nextText` casing** — the `localizer` object defines
    `PrevText` / `NextText`, but `$.datepicker.setDefaults` read them with a lower-case
@@ -333,7 +330,8 @@ Both `site.js` and `site.js.map` under `Maroik.Website/wwwroot/**/custom/**` are
 ## Build integration
 
 * **`dotnet build` / `dotnet run`** — `Maroik.Website.csproj` has a `CompileClientTypeScript`
-  target (`BeforeTargets="BeforeBuild"`) that runs `npm run build`, **guarded** by
+  target (`BeforeTargets="BeforeBuild"`) that runs `npm run build` (`npm run build:debug` for a
+  Debug build), **guarded** by
   `Exists('$(MSBuildProjectDirectory)/node_modules/typescript')`. So it compiles on dev
   machines that ran `npm ci` (a TS error there fails the .NET build — that's intended). Force it with
   `-p:BuildClientTypeScript=true`.

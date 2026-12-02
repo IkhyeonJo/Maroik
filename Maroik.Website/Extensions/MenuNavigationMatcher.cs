@@ -6,7 +6,8 @@ namespace Maroik.Website.Extensions;
 /// <summary>
 /// Resolves which navigation Category/SubCategory matches the current controller/action.
 /// Single source of truth for the matching algorithm shared by
-/// <c>AuthorizationFilter</c>, <c>_MainLeftSideBar.cshtml</c> and <c>_BodyPageHeader.cshtml</c>.
+/// <c>AuthorizationFilter</c> and <c>ViewBagPopulatorFilter</c> (whose match <c>_BodyPageHeader.cshtml</c> renders;
+/// <c>MenuNavigationMapper</c> mirrors it for <c>_MainLeftSideBar.cshtml</c>).
 /// </summary>
 public static class MenuNavigationMatcher
 {

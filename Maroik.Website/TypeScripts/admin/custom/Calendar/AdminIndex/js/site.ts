@@ -1,12 +1,13 @@
 /**
  * Script for the **admin** Calendar page (`Views/Calendar/AdminIndex.cshtml`).
- * The biggest client script in the app: a full FullCalendar-based calendar with
+ * The second-largest client script in the app (after user/custom/Calendar/UserIndex): a full
+ * FullCalendar-based calendar with
  *
  *   • create / edit / delete **calendars** (color, timezone, name) — the
  *     colored checkboxes down the side toggle which calendars' events show;
  *   • create / edit / delete **events** in a tabbed modal — all-day vs timed,
  *     rich-text description (summernote) with inline image upload, an
- *     attachment, and any number of **reminders** (email / notification, N
+ *     attachment, and up to `maxRemindersPerEvent` **reminders** (e-mail, N
  *     minutes/hours/days/weeks before, and for all-day events a "notify at
  *     HH:MM");
  *   • a drag-select on the grid opens the create-event modal pre-filled;
@@ -25,7 +26,8 @@
  * instance and the event-form handlers, then a tail of standalone click
  * handlers (calendar CRUD, reminder-row add/remove, the dropdown, sharing,
  * attachment download). IIFE-wrapped, no `import` / `export`; every jQuery
- * handler is namespaced `.AdminIndex` and re-bound with `.off().on()`.
+ * handler is re-bound with `.off().on()`, and the document / window ones are
+ * namespaced `.AdminIndex`.
  */
 (function() {
     // The runtime-check helpers the _Layout script defines (see TypeScripts/global.d.ts).
@@ -75,7 +77,7 @@
     // injected markup from executing script, but nothing there stops HTML injection (broken
     // layout, a same-origin phishing overlay) into another viewer's page — escape at the point of
     // insertion instead of relying solely on the response header.
-    // Shared with every other admin-area page via admin/_Layout/js/site.ts (loaded first on every
+    // Shared with every other admin-area page via admin/custom/_Layout/js/site.ts (loaded first on every
     // admin page) instead of being redefined here.
     const escapeHtml: (value: string) => string = window.escapeHtml;
 
@@ -224,8 +226,8 @@
     }
 
     // Localized FullCalendar UI strings, month/day names, reminder labels and validation messages
-    // — each from a hidden input the view rendered from the resource files (asserted
-    // `Record<string, string>`: each holds a string, which `.val()` types as a wider union).
+    // — each read with `fieldValue` from a hidden input the view rendered from the resource files
+    // (a missing input throws).
     const localizer = {
         Minutes: fieldValue($("#localizerMinutes")),
         Hours: fieldValue($("#localizerHours")),
@@ -444,9 +446,9 @@
         // --- Start/end datepicker pairs (create & edit, all-day & timed) ---
         // Each start picker's `onSelect` bumps the paired end picker forward if it
         // fell behind and sets its `minDate`; each end picker's `onSelect` snaps
-        // back to the start if the user picked an earlier day. The empty
-        // `setTimeout(fn, 1)` in `beforeShow` / `onChangeMonthYear` is a jQuery-UI
-        // repaint nudge.
+        // back to the start if the user picked an earlier day. The
+        // `setTimeout(fn, 1)` callbacks in `beforeShow` / `onChangeMonthYear` are
+        // empty: they schedule a timer that does nothing.
         $createCalendarEventAllDayUncheckedStartDate.datepicker({
             showButtonPanel: true,
             beforeShow: function() {
@@ -695,8 +697,8 @@
             // the weekday names on the dark theme; the grid is never taller than the page needs, so nothing to keep in view.
             stickyHeaderDates: false,
             // Drag-select a date range: pre-fill the create-event start/end date
-            // fields (UTC, +1 day on the start to match the grid), load the
-            // user's calendars into the "my calendar" select, default the
+            // fields (local dates; the exclusive `end` is stepped back one day),
+            // load the user's calendars into the "my calendar" select, default the
             // timezone to the signed-in account's, and open the modal.
             select: function(arg: FullCalendarDateSelectArg) {
                 // FullCalendar hands back local-time dates (no `timeZone` option), with `end` exclusive:
@@ -1132,8 +1134,8 @@
 
         // --- Reminder-row validators (UX mirrors of CalendarReminderPolicy) ---
         // One per (create/edit) × (all-day/timed). Each reads the "number" input
-        // of a reminder row, checks it's a non-negative integer within the max
-        // for the chosen unit (`maxDaysBeforeEvent` etc.), underlines it red and
+        // of a reminder row, checks it is a number within `minLeadTimeBeforeEvent`
+        // and the max for the chosen unit (`maxDaysBeforeEvent` etc.), underlines it red and
         // shows the row's `.error-message` on failure, and returns the bool. The
         // server re-checks every reminder on save.
         function ValidateCreateEventInputAllDayChecked(row: JQuery) {
@@ -1590,9 +1592,9 @@
         });
 
         // --- Edit-event submit -------------------------------------------
-        // Same shape as create-event submit, plus the event `Id` and
-        // `CalendarId`; POSTs `UpdateCalendarEvent`, then reloads the visible
-        // events, toasts and closes the modal.
+        // Same shape as create-event submit, plus the event `Id`; POSTs
+        // `UpdateCalendarEvent`, then reloads the visible events, toasts and
+        // closes the modal.
         $formEditCalendarEvent.off("submit").on("submit", function(event) {
             event.preventDefault();
 
@@ -1810,7 +1812,7 @@
         });
 
         /**
-         * Edit-calendar submit: POST `{ Calendars: [{ ID, Name, Description,
+         * Edit-calendar submit: POST `{ Calendars: [{ Id, Name, Description,
          * HtmlColorCode, TimeZoneIanaId }] }`. On success update the side-list
          * label + checkbox accent color, recolor that calendar's events in the
          * grid, and re-sort the side list by name.

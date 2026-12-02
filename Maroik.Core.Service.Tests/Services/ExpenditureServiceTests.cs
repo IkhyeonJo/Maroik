@@ -347,7 +347,7 @@ public sealed class ExpenditureServiceTests : IDisposable
     /// <summary>
     /// Verifies that <c>UpdateAsync</c> fails fast with AssetNotFound when the request retargets a
     /// non-transfer expenditure's payment method to an asset name that doesn't exist, instead of
-    /// silently persisting the update and only failing later inside AdjustAssetBalancesAsync.
+    /// silently persisting the update and only failing later when the balances are moved (ApplyBalanceMovementsAsync).
     /// </summary>
     [Fact]
     public async Task UpdateAsync_ReturnsFail_WhenNewPaymentAssetNotFound()

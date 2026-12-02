@@ -8,7 +8,7 @@ namespace Maroik.Core.Repository.Tests.Repositories;
 
 /// <summary>
 /// Tests for <see cref="CategoryRepository"/> against a real PostgreSQL database (Testcontainers)
-/// preloaded with the <c>Init.sql</c> schema and seed data (13 navigation categories).
+/// preloaded with the <c>Init.sql</c> schema and seed data (15 navigation categories).
 /// <c>Category</c> is a root table (no FK) with the checks <c>Category_Role_check</c> and
 /// <c>Category_Order_check</c>. The global <c>GetAllAsync</c> also returns the seed rows, so its
 /// assertions are scoped to the names this test inserts.

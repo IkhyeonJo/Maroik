@@ -10,8 +10,7 @@ namespace Maroik.Core.Repository.Tests.Repositories;
 /// (Testcontainers) preloaded with the <c>Init.sql</c> schema and seed data.
 /// <c>FixedExpenditure</c> carries the composite FKs <c>FixedExpenditure_fk_0</c> on
 /// <c>(PaymentMethod, AccountEmail)</c> and <c>FixedExpenditure_fk_1</c> on
-/// <c>(MyDepositAsset, AccountEmail)</c>. Includes <c>UpdateMyDepositAssetWithProductNameAsync</c>
-/// (<c>ExecuteUpdateAsync</c>), which the EF Core InMemory provider could not run.
+/// <c>(MyDepositAsset, AccountEmail)</c>.
 /// </summary>
 public sealed class FixedExpenditureRepositoryTests(DatabaseFixture database) : RepositoryTestBase(database)
 {

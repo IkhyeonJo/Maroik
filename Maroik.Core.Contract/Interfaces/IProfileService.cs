@@ -35,7 +35,7 @@ public interface IProfileService
 
     /// <summary>
     /// Persists the user's preferred default currency unit.
-    /// Sets the unit only when it matches the currency of one of the account's non-deleted assets;
+    /// Sets the unit only when it matches the currency of one of the account's assets (deleted ones included);
     /// otherwise clears the preference to null. Does not bump the account's <c>Updated</c> timestamp.
     /// </summary>
     Task UpdateDefaultMonetaryUnitAsync(string accountEmail, string? monetaryUnit, CancellationToken ct = default);

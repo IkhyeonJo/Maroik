@@ -37,7 +37,7 @@ public class AccountBookControllerTests(MaroikWebApplicationFactory factory)
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
     }
 
-    /// <summary>Asset get anonymous redirects to login.</summary>
+    /// <summary>Asset get anonymous redirects (to the public dashboard, /Dashboard/AnonymousIndex, not to the login page).</summary>
     [Fact]
     public async Task Asset_Get_Anonymous_RedirectsToLogin()
     {

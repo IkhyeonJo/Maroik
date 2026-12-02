@@ -14,7 +14,7 @@ namespace Maroik.Core.Service.Tests.Fixtures;
 
 /// <summary>
 /// Builds a <see cref="BudgetService"/> for its tests: in-memory sheet / line / cell repositories, a mocked account (time zone UTC) with
-/// one KRW asset (so new sheets get KRW lines), income and expenditure records the tests add, a mocked unit of work, a captured log and a
+/// one KRW asset (so new sheets get KRW lines), no income records and the expenditure records the tests add, a mocked unit of work, a captured log and a
 /// stopped clock.
 /// </summary>
 internal sealed class BudgetServiceHarness

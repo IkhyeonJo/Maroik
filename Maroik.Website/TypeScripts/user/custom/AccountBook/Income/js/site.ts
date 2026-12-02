@@ -98,10 +98,8 @@
         }
     }
 
-    // Localized month / day names for the datepicker, each read from a hidden input the view
-    // rendered from the resource files (asserted `Record<string, string>`: each holds a string,
-    // which `.val()` types as a wider union). `PrevText` / `NextText` are read PascalCase to match
-    // the object keys (a casing fix committed separately).
+    // Localized month / day names for the datepicker, each read with `fieldValue` from a hidden
+    // input the view rendered from the resource files (a missing input throws).
     const localizer = {
         PrevText: fieldValue($("#localizerPrevText")),
         NextText: fieldValue($("#localizerNextText")),
@@ -169,9 +167,8 @@
     $(function() {
         $createIncomeTabs.tabs();
         $editIncomeTabs.tabs();
-        // The empty `setTimeout(fn, 1)` in `beforeShow` / `onChangeMonthYear` is
-        // a jQuery-UI datepicker nudge — it defers a repaint so the button panel
-        // lays out correctly.
+        // The `setTimeout(fn, 1)` callbacks in `beforeShow` / `onChangeMonthYear`
+        // are empty: they schedule a timer that does nothing.
         $createIncomeDate.datepicker({
             showButtonPanel: true,
             beforeShow: function() {
@@ -397,7 +394,7 @@
         return undefined;
     }
 
-    /** Edit-income modal submit: same shape as `CreateIncome` plus `ID`. */
+    /** Edit-income modal submit: same shape as `CreateIncome` plus `Id`. */
     function UpdateIncome() {
 
         if (!$formEditIncome.valid()) {
@@ -642,7 +639,7 @@
         );
         $btnApplyIncomeClassSuggestion.off("click").on("click", function() {
             // Through the same change wiring as a manual pick: the main class narrows the
-            // sub-classes, then the sub-class shows / hides the deposit-asset block.
+            // sub-classes, then the sub-class is selected among them.
             $createIncomeMainClass.val(suggestion.mainClass).trigger("change");
             $createIncomeSubClass.val(suggestion.subClass).trigger("change");
             HideIncomeClassSuggestion();

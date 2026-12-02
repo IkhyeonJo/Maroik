@@ -127,8 +127,8 @@ public sealed class Board : AggregateRoot<long>
         if (string.IsNullOrWhiteSpace(type))
             return DomainError.Validation("Board.TypeEmpty", "Board type cannot be empty.");
 
-        // Constrain to the known taxonomy here rather than trusting the caller: BuildAttachedFilePath
-        // in the service layer interpolates this value into a file-storage path, and otherwise the DB
+        // Constrain to the known taxonomy here rather than trusting the caller: BoardAttachedFile.StoragePathFor
+        // interpolates this value into a file-storage path, and otherwise the DB
         // Board_Type_check constraint would be the only thing rejecting anything else.
         if (!BoardTypes.IsKnown(type))
             return DomainError.Validation("Board.TypeInvalid", "Board type is not a recognized value.");

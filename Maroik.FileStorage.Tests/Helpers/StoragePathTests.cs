@@ -5,7 +5,7 @@ namespace Maroik.FileStorage.Tests.Helpers;
 /// <summary>
 /// Unit tests for <see cref="StoragePath.ResolveWithinRoot"/> -- the backstop that keeps a
 /// malformed or hostile caller-supplied path from reading or writing outside the configured
-/// storage root. Every real caller (BoardService / CalendarService / AttachmentContentService)
+/// storage root. Every real caller (BoardService / CalendarService / AttachmentContentService / ProfileService)
 /// sends a relative path that already starts with the <c>upload/</c> segment; the tests below use
 /// that same convention alongside path-traversal and absolute-path attempts that must be rejected.
 /// </summary>

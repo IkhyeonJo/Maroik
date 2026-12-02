@@ -9,7 +9,7 @@
  *     the page paints its tokens, underlines its problems, outlines the referenced cells and shows the value it would have. While a
  *     formula waits for a reference, clicking a cell (Shift for a range) or the arrows insert it (Excel's point mode); a function name
  *     being typed offers the server's function list with its argument hints.
- *   • Keyboard: arrows (Shift extends), Enter / Tab (Shift backward), F2 or typing to edit, Escape, Delete, Ctrl+C / Ctrl+V (paste),
+ *   • Keyboard: arrows (Shift extends), Enter / Tab (Shift backward), F2 or typing to edit, Escape, Delete / Backspace (clear), Ctrl+C / Ctrl+V (paste),
  *     Ctrl+D / Ctrl+R (fill down / right), Ctrl+Z / Ctrl+Y (undo / redo for this page).
  *   • Each committed edit is saved at once (SetBudgetCells); paste and fill go to CopyBudgetCells, which moves the formulas' relative
  *     references; either reply lists the cells whose value changed, and only those are redrawn.

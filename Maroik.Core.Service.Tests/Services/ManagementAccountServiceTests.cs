@@ -268,7 +268,7 @@ public class ManagementAccountServiceTests
     /// Regression test: two concurrent admin creates for the same not-yet-registered nickname can
     /// both pass the prior <c>FindByEmailAsync</c> check (it only checks email) and race on
     /// <c>CreateAsync</c>. The nickname-unique-constraint violation must be classified as a
-    /// nickname conflict, not fall through to the generic "Input is invalid" failure.
+    /// nickname conflict, not fall through to the generic "temporary error" failure.
     /// </summary>
     [Fact]
     public async Task CreateAccountAsync_ReturnsNicknameConflict_WhenNicknameUniqueViolationRaces()
@@ -384,7 +384,7 @@ public class ManagementAccountServiceTests
     }
 
     /// <summary>
-    /// An administrator allows (or disallows) the account to keep File Manager files that could not be scanned; a request without
+    /// An administrator turns the account's File Manager virus scan off (or back on); a request without
     /// the flag keeps the current setting.
     /// </summary>
     [Fact]

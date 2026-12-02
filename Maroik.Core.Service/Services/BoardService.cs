@@ -27,10 +27,6 @@ public class BoardService(
     ILogger<BoardService> logger,
     TimeProvider timeProvider) : IBoardService
 {
-    /// <summary>
-    /// Maps each board type name to its corresponding file-storage area folder name.
-    /// Used when building attachment storage paths.
-    /// </summary>
     /// <inheritdoc />
     public async Task<BoardResponse?> OpenForViewingAsync(long boardId, string requiredType, AccountResponse viewer, CancellationToken ct = default)
     {

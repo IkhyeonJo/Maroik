@@ -48,7 +48,7 @@ public class ClassModelTrainingWorkerBrokerTests(WorkerBrokerFixture broker) : I
         };
     }
 
-    /// <summary>Recreates the training queue empty, then publishes <paramref name="bodies"/> to it (persistent).</summary>
+    /// <summary>Declares the training queue (if it is missing), then publishes <paramref name="bodies"/> to it (persistent).</summary>
     private async Task PublishAsync(params byte[][] bodies)
     {
         await using IConnection connection = await broker.CreateFactory().CreateConnectionAsync(Ct);

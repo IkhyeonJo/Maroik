@@ -11,10 +11,10 @@ namespace Maroik.Core.Client.Tests.Clients;
 
 /// <summary>
 /// Unit tests for <see cref="ClamavClient"/>.
-/// Because no real ClamAV daemon is available during the test run, every test targets
-/// an unreachable host or invalid address and verifies that the client handles the
+/// Because no real ClamAV daemon is available during the test run, the connection-failure tests target
+/// an unreachable host or invalid address and verify that the client handles the
 /// connection failure gracefully by returning <see cref="ClamavScanResult.Unavailable"/> (a refusal
-/// that is deliberately not reported as an infection).
+/// that is deliberately not reported as an infection); the protocol tests use an in-process fake daemon.
 /// </summary>
 public class ClamavClientTests
 {
@@ -29,7 +29,7 @@ public class ClamavClientTests
     {
         using var stream = new MemoryStream([0x01, 0x02, 0x03]);
 
-        // Any host that won't have ClamAV running → connection refused → returns false
+        // Any host that won't have ClamAV running → connection refused → returns Unavailable
         ClamavScanResult result = await _sut.ScanWithClamavAsync(stream, "127.0.0.1", 19999, TestContext.Current.CancellationToken);
 
         Assert.Equal(ClamavScanResult.Unavailable, result);

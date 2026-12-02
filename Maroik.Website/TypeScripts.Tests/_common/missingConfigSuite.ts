@@ -1,7 +1,8 @@
 /*
- * Every page script reads the server-published constants (limits, class maps, time-of-day lists ...) from hidden inputs and
- * falls back to a safe default when one is absent. This shared check loads a script with every such hidden input removed
- * (the antiforgery token and the localized texts stay) and asserts it still initializes — the fallback arms of those reads.
+ * The page scripts read the optional server-published constants (limits, class maps, time-of-day lists ...) from hidden inputs
+ * with `optionalFieldValue`, so an absent one falls back to a built-in default (an empty map / list, or an unset limit) instead
+ * of stopping the page. This shared check loads a script with every such hidden input removed (the antiforgery token, the
+ * localized texts and the required inputs stay) and asserts it still initializes — the fallback arms of those reads.
  */
 import { describe, it, expect, vi } from "vitest";
 import { loadSite } from "@tests/_common/harness";

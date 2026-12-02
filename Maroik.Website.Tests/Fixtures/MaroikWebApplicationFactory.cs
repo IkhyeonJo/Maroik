@@ -20,7 +20,7 @@ namespace Maroik.Website.Tests.Fixtures;
 ///
 /// Overrides applied for testing:
 /// <list type="bullet">
-///   <item>Configuration: empty cert paths (skips TLS hot-swap logic), test domain, short session timeout.</item>
+///   <item>Configuration: test domain, session timeout, login-attempt limit, file-storage URL, no Valkey.</item>
 ///   <item>Database: a real PostgreSQL instance spun up via Testcontainers, schema loaded from
 ///       the actual init script (<c>Maroik.DB/PostgreSQL/SQL_Init_Script/Debugging/Init.sql</c>)
 ///       rather than EF Core's InMemory provider or <c>EnsureCreated()</c> — both of the latter
@@ -167,7 +167,7 @@ public class MaroikWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
     /// Extra Category rows for menu areas the real production dump doesn't seed at all
     /// (Drive is unlaunched — see project memory) but that a handful of tests still need a
     /// Controller-name menu match for. IDs start well above the dump's real range (currently
-    /// tops out at 21) to avoid colliding with its actual Category_pk values.
+    /// tops out at 26) to avoid colliding with its actual Category_pk values.
     /// </summary>
     protected override IHost CreateHost(IHostBuilder builder)
     {

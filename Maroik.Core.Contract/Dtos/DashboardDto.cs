@@ -33,7 +33,7 @@ public class DashboardDto
     /// <summary>Earliest year for which the user has income or expenditure data (used to build the year selector).</summary>
     public int StartYear { get; set; }
 
-    /// <summary>Latest year for which the user has data.</summary>
+    /// <summary>Latest year of the year selector: the current year in the account's time zone.</summary>
     public int EndYear { get; set; }
 
     /// <summary>Currently selected year for filtering.</summary>

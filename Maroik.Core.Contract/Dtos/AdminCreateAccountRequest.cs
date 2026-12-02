@@ -2,7 +2,7 @@ namespace Maroik.Core.Contract.Dtos;
 
 /// <summary>
 /// Input of the administrator's "create account" use case. Unlike
-/// <see cref="RegisterAccountRequest"/> an administrator chooses the role and whether the account
+/// <see cref="RegisterAccountRequest"/> an administrator chooses the role, and the account always
 /// starts confirmed.
 /// </summary>
 public class AdminCreateAccountRequest

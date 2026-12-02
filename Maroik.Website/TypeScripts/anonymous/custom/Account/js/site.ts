@@ -10,8 +10,8 @@
  *      stays on the page to fix errors, so the overlay must not appear).
  *   2. Culture switching, identical to the main layout script.
  *
- * The forms themselves post normally (no AJAX) except where noted; these
- * handlers only manage the overlay. Wrapped in an IIFE with no `import` /
+ * The forms themselves post normally (no AJAX); these handlers only manage the
+ * overlay (the culture switch is the one AJAX call). Wrapped in an IIFE with no `import` /
  * `export` so it stays a plain global `<script>`; handlers use
  * `.off(...).on(...)` so re-running the file cannot double-bind.
  */
@@ -91,8 +91,8 @@
         void $.ajax({
             url: "/Dashboard/CultureManagement",
             type: "POST",
-            // Anti-forgery token from MVC's hidden input; `.val()` is a union, so
-            // narrow it to `string` for the request header.
+            // Anti-forgery token from MVC's hidden input, read through `fieldValue`
+            // (which throws when the input is missing or holds no single text value).
             headers: { "RequestVerificationToken": fieldValue($("input[name=\"__RequestVerificationToken\"]")) },
             dataType: "json",
             data: paramValue,

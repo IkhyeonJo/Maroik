@@ -49,7 +49,7 @@ public class DashboardService(
         (int yearInt, int monthInt) = NormalizePeriod(year, month, accountToday);
 
         // DefaultMonetaryUnit/MonetaryUnits are computed from the account's full asset list,
-        // including deleted ones (AssetRepository.GetAssetsAsync never filters Deleted) — so a
+        // including deleted ones (AssetRepository.GetByAccountEmailAsync never filters Deleted) — so a
         // user whose only assets happen to be deleted still resolves the same effective currency
         // and keeps the same MonetaryUnits options. Only the visible asset card list (`assets`
         // below) is deleted-filtered.

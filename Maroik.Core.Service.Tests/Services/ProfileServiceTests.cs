@@ -17,7 +17,7 @@ namespace Maroik.Core.Service.Tests.Services;
 /// <summary>
 /// Unit tests for <see cref="ProfileService"/>.
 /// All repository and dependency-service mocks are provided via Moq.
-/// Covers profile retrieval, nickname update, avatar update,
+/// Covers profile retrieval, time-zone update, avatar update,
 /// and password-change validation (current-password verification before update).
 /// </summary>
 public class ProfileServiceTests
@@ -870,7 +870,7 @@ public class ProfileServiceTests
         Assert.Equal(expectedCode, result.ErrorCode);
     }
 
-    /// <summary>The avatar is uploaded to the configured file-storage address.</summary>
+    /// <summary>The avatar is uploaded to file storage (once).</summary>
     [Fact]
     public async Task UploadAndUpdateAvatarAsync_UploadsToTheConfiguredFileStorage()
     {
@@ -894,7 +894,7 @@ public class ProfileServiceTests
         AssertLoggedError($"Failed to upload and update avatar for {Email}", thrown);
     }
 
-    /// <summary>An avatar is downloaded from the configured file-storage address.</summary>
+    /// <summary>An avatar is downloaded from file storage under the avatar directory.</summary>
     [Fact]
     public async Task DownloadAvatarAsync_DownloadsFromTheConfiguredFileStorage()
     {

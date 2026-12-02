@@ -4,8 +4,8 @@ import { describeProfileScript } from "@tests/_common/profileSuite";
 import { loadSite, hidden, antiForgery, stubPlugin } from "@tests/_common/harness";
 
 // wwwroot/user/custom/Management/Profile/js/site.js
-// (identical behavior to admin/Management/Profile; the two site.js differ only in
-//  declaration order / quote style.)
+// (identical behavior to admin/Management/Profile; the two site.ts differ only in
+//  declaration order.)
 const fixture =
     antiForgery +
     hidden("maxAttachedFileSizeBytes", "1048576") +

@@ -9,7 +9,7 @@ namespace Maroik.Core.Client.Tests.Fixtures;
 /// </summary>
 public sealed class RabbitMqBrokerFixture : IAsyncLifetime
 {
-    /// <summary>The throwaway RabbitMQ broker container shared by the assembly's tests.</summary>
+    /// <summary>The throwaway RabbitMQ broker container shared by the tests of the class that uses this fixture.</summary>
     private readonly RabbitMqContainer _broker = new RabbitMqBuilder("rabbitmq:4-alpine").Build();
 
     /// <summary>The broker's AMQP connection string (guest login).</summary>

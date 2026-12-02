@@ -182,7 +182,7 @@ public class ManagementControllerPageTests(MaroikWebApplicationFactory factory)
         Assert.Equal(1, ViewCount(id));
     }
 
-    /// <summary>Nobody but the owner can read a private note: another user, an admin, and an anonymous visitor are all redirected and no view is counted.</summary>
+    /// <summary>Nobody but the owner can read a private note: another user and an admin are both redirected and no view is counted.</summary>
     [Fact]
     public async Task PrivateNoteDetail_IsHiddenFromEveryoneButTheOwner_EvenAdmins()
     {

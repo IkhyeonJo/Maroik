@@ -126,7 +126,7 @@ public class AccountControllerTests(MaroikWebApplicationFactory factory)
 
     // -- Test helpers -----------------------------------------------------------
 
-    // Matches Program.cs: const cookiePrefix = "__Secure-" + SessionDefaults.CookieName / AntiforgeryOptions.DefaultCookiePrefix.
+    // Matches Program.cs: cookiePrefix (HostingProfile.CookiePrefix, "__Secure-" here) + SessionDefaults.CookieName / AntiforgeryOptions.DefaultCookiePrefix.
     private const string SessionCookieName = "__Secure-.AspNetCore.Session";
     /// <summary>Name prefix of the antiforgery cookie the site issues.</summary>
     private const string AntiForgeryCookieName = "__Secure-.AspNetCore.Antiforgery.";

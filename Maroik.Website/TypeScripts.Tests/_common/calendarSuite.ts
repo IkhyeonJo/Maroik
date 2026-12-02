@@ -1,8 +1,9 @@
 /*
  * Shared behavior suite for the calendar page scripts (user/Calendar/UserIndex and admin/Calendar/AdminIndex):
  * reminder-row validation, the create-event form and the "my calendars" side list (create / edit / delete).
- * The two scripts differ mainly in the "other calendars" feature (user only) and the event-listener namespace,
- * so each site.test.ts supplies a `build()` for its own fixture and the checked-calendar ids it expects.
+ * The two scripts differ mainly in the "other calendars" feature (user only), the share dialog (admin only) and the
+ * event-listener namespace, so each site.test.ts supplies a `build()` for its own fixture and the checked-calendar
+ * ids it expects.
  */
 import { describe, it, expect, vi } from "vitest";
 import realMoment from "moment";
@@ -1076,7 +1077,7 @@ export function describeCalendarExtras(c: { label: string; build: Build }): void
             };
             create(7, "Zeta");   // equal to the existing "Zeta"
             create(8, "Zzz");    // after every existing name
-            create(9, "alpha");  // sorting is case-insensitive: equal to "Alpha"
+            create(9, "alpha");  // differs from "Alpha" only in case: sorted next to it
             const names = labels(h).map((id) => h.$(`#${id} > label`).text().trim());
             expect(names.map((n) => n.toUpperCase())).toEqual(["ALPHA", "ALPHA", "MID", "ZETA", "ZETA", "ZZZ"]);
         });

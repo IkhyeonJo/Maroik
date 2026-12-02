@@ -14,9 +14,10 @@
  *
  * All the numbers are computed on the server and rendered into hidden inputs
  * (`#dashboardCharts`, `#dashboardChartLabels`). This script only reads those
- * inputs and plots them — no maths beyond `toLocaleString()` for display — to as
- * the decimal places the server gives for the default currency
- * (`#amountMinDecimalPlaces`, `#amountMaxDecimalPlaces`).
+ * inputs and plots them — no maths: a tooltip formats the amount with
+ * `toLocaleString()` to the decimal places the server gives for the default
+ * currency (`#amountMinDecimalPlaces`, `#amountMaxDecimalPlaces`) and shows the
+ * server's percentage with `toFixed(2)`.
  *
  * IIFE-wrapped, no `import` / `export`.
  */

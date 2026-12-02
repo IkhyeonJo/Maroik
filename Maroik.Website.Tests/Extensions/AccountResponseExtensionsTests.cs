@@ -5,7 +5,7 @@ namespace Maroik.Website.Tests.Extensions;
 
 /// <summary>
 /// Unit tests for <see cref="AccountResponseExtensions"/> — the checked reads of the request's account fields that the
-/// database stores as NOT NULL (and the anonymous placeholder fills, except its email).
+/// database stores as NOT NULL (and the anonymous placeholder fills, except its email and nickname).
 /// </summary>
 public class AccountResponseExtensionsTests
 {

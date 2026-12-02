@@ -19,7 +19,8 @@
     // The runtime-check helpers the _Layout script defines (see TypeScripts/global.d.ts).
     const { check, replies, onReply, onReplyText, fieldValue, attribute } = window;
     // Cached element references. `#free_forum_detail_updated` and the table only
-    // exist on the relevant sub-view, so their `.length` is checked before use.
+    // exist on the relevant sub-view: the stamp's `.length` is checked before use,
+    // and the table's lookups find nothing when it is absent.
     const $freeForumDetailUpdated = $("#free_forum_detail_updated");
     const $tblFreeForum = $("#tblFreeForum");
     const $searchType = $("#searchType");
@@ -110,7 +111,7 @@
         });
 
         // "Back to list" keeps the caller's paging/search state, carried in the
-        // button's `data-link` attribute (always present here, hence the `!`).
+        // button's `data-link` attribute (read with `attribute`, which throws when it is missing).
         $btnFreeForumList.off("click").on("click", function() {
             location.href = attribute($(this), "data-link");
         });
@@ -157,7 +158,7 @@
         }
 
         // --- Attachment download -------------------------------------------
-        // Attachment download link (detail or edit view): the file is not embedded in the page.
+        // Attachment download link (detail view): the file is not embedded in the page.
         // It is requested from a POST action that checks the post's visibility again and streams
         // the file; a refusal comes back as JSON `{ result, error }` instead of a file.
         function DownloadAttachedFile(this: HTMLElement, event: JQuery.TriggeredEvent) {

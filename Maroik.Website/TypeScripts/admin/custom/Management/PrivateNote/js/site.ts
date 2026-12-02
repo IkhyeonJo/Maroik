@@ -3,8 +3,8 @@
  * rendered for a signed-in admin — their own personal notes, visible to them only).
  * Same shape as the Free Forum script (list / write / edit / detail sub-views chosen
  * by a `method` query-string param), pointed at the `/Management/PrivateNote*`
- * endpoints. It still posts `Noticed` / `Locked` fields, but the page renders no such
- * checkboxes (so they are always false) and the server ignores them for private notes.
+ * endpoints. It still posts a `Locked` field, but the page renders no such checkbox
+ * (so it is always false) and the server ignores it for private notes.
  *
  * Features: summernote rich-text body with image upload (each image POSTed,
  * returned as base64, re-inserted as an object URL); attachment upload with a
@@ -25,7 +25,8 @@
         check.object({ result: check.literal(true), file: check.object({ fileContents: check.string, contentType: check.string }), filePath: check.string }),
         check.object({ result: check.literal(false), errorMessage: check.string }));
     const privateNoteBoardReply = replies.read({ privateNoteBoard: check.object({ id: check.number }) });
-    // Cached references. Many exist only on one sub-view, so `.length` is checked.
+    // Cached references. Many exist only on one sub-view; jQuery calls on an empty set do
+    // nothing, and `.length` is checked where the code must know.
     const $writeBoardContent = $("#writeBoardContent");
     const $editBoardContent = $("#editBoardContent");
     const $searchType = $("#searchType");
@@ -87,8 +88,7 @@
         });
     }
 
-    // Only the summernote UI language is needed (asserted `Record<string, string>`: each holds a
-    // string, which `.val()` types as a wider union).
+    // Only the summernote UI language is needed, read with `fieldValue` (a missing input throws).
     const localizer = {
         IETFLanguageTag: fieldValue($("#localizerIETFLanguageTag"))
     };
@@ -277,7 +277,7 @@
 
     /**
      * Submits a new note as multipart `FormData` (title, body HTML, the always-false
-     * `Noticed` / `Locked` fields the server ignores, the stashed attachment). On success alerts and returns to the list;
+     * `Locked` field the server ignores, the stashed attachment). On success alerts and returns to the list;
      * on failure toasts and hides the overlay. Returns `false`.
      */
     function WriteBoard() {
@@ -514,7 +514,7 @@
         }
     });
 
-    // Per-comment delete links (a NodeList, hence the class selector).
+    // Per-comment delete links (one per comment, hence the class selector).
     $(".aPrivateNoteDeleteComment").off("click").on("click", function(event) {
         event.preventDefault();
         DeleteComment(attribute($(this), "data-commentId"), attribute($(this), "data-detailBoardId"), attribute($(this), "data-detailCurrentPage"));

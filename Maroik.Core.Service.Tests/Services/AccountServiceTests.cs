@@ -22,7 +22,7 @@ namespace Maroik.Core.Service.Tests.Services;
 
 /// <summary>
 /// Unit tests for the account flows: <see cref="AccountService"/>, <see cref="AccountLoginService"/>, <see cref="AccountRegistrationService"/> and <see cref="AccountPasswordResetService"/>.
-/// All external dependencies (repository, password service, mail client, email publisher, data protection service)
+/// All external dependencies (repository, password service, mail-body composer, email publisher, data protection service)
 /// are replaced with Moq mocks so tests run without a database, SMTP server, or RabbitMQ broker.
 /// Covers login, registration, email confirmation, and password-reset flows.
 /// </summary>
@@ -535,9 +535,9 @@ public class AccountServiceTests
     }
 
     /// <summary>
-    /// Verifies that <c>RegisterAsync</c> reports a nickname already taken ignoring case (the DB
-    /// constraint is case-sensitive, so this check is what stops "bob" registering next to "Bob"),
-    /// and does so before hashing the password.
+    /// Verifies that <c>RegisterAsync</c> reports a nickname already taken ignoring case (the exact-match
+    /// DB constraint alone would let "bob" register next to "Bob"; the case-insensitive unique index only
+    /// catches the race, see the next test), and does so before hashing the password.
     /// </summary>
     [Fact]
     public async Task RegisterAsync_ReturnsFail_WhenNicknameExistsIgnoringCase()

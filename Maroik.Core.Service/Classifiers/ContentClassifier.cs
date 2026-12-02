@@ -9,9 +9,9 @@ using Microsoft.ML.Transforms.Text;
 namespace Maroik.Core.Service.Classifiers;
 
 /// <summary>
-/// The text model behind the expenditure class suggestion: it answers, for content the account never recorded before, the class
-/// its past content most resembles. <see cref="ExpenditureClassSuggestionPolicy"/> decides what may be suggested and answers the
-/// content recorded before; this model takes the rest.
+/// The text model behind the income and expenditure class suggestion: it answers, for typed content, the class the account's past
+/// content most resembles. <see cref="ClassSuggestionPolicy"/> decides what may be suggested and learned from; this model answers
+/// everything else, content recorded before included.
 /// <para>
 /// Features are TF-IDF weighted character n-grams of length 1 to 3 (L2-normalized, lower-cased, punctuation dropped): Korean content
 /// is often written without spaces ("스타벅스강남점"), and its pieces still match a past "스타벅스". The classifier is a logistic

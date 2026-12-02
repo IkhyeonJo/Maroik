@@ -9,8 +9,8 @@ namespace Maroik.Website.Extensions;
 /// <c>ExpenditureClassPolicy.SubClassesByMainClass</c> (the domain policy backing
 /// <c>ExpenditureClassPolicy.Validate</c>) instead of hardcoding it, so the list can't drift
 /// out of sync with what the server actually accepts. Only the default main class's (first key's)
-/// subclasses start visible/selected; the page's own <c>ChangeCreate*MainClass</c>/
-/// <c>ChangeEdit*MainClass</c> (site.ts) reveal the rest when the user picks a different main class.
+/// subclasses start visible/selected; the page's own <c>CreateFormShow*SubClassBySelected*MainClass</c>/
+/// <c>EditFormShow*SubClassBySelected*MainClass</c> (site.ts) reveal the rest when the user picks a different main class.
 /// Shared by the create/edit forms in both <c>Views/AccountBook/Expenditure.cshtml</c> and
 /// <c>Views/Notice/FixedExpenditure.cshtml</c>, which would otherwise repeat this identical
 /// default-computation + rendering loop four times. Takes the calling view's own

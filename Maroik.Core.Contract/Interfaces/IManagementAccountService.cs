@@ -28,8 +28,8 @@ public interface IManagementAccountService
     Task<AccountResponse?> GetAccountByEmailAsync(string email, CancellationToken ct = default);
 
     /// <summary>
-    /// Admin-creates a new account. No confirmation mail is sent: the account is confirmed at once when
-    /// the request's <c>EmailConfirmed</c> is set, and a reserved nickname is allowed.
+    /// Admin-creates a new account. No confirmation mail is sent: the account is confirmed at once (with
+    /// its service terms accepted), and a reserved nickname is allowed.
     /// </summary>
     Task<ServiceResult> CreateAccountAsync(AdminCreateAccountRequest request, string actorEmail, CancellationToken ct = default);
 

@@ -39,8 +39,9 @@ function fixture(kind = "Expenditure", year = 2026): string {
 // noinspection SpellCheckingInspection
 /** Every column letter: the editable columns of a free row, and the grid header. */
 const ALL_COLUMNS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-/** The editable columns of a line row and of a header / subtotal / total row. */
+/** The editable columns of a line row (every column but A and N). */
 const LINE_COLUMNS = "BCDEFGHIJKLMOPQRSTUVWXYZ";
+/** The editable columns of a header / subtotal / total row (the free columns O..Z). */
 const FIXED_COLUMNS = "OPQRSTUVWXYZ";
 
 /** A row as the controller sends it. */

@@ -5,7 +5,7 @@ namespace Maroik.Website.Extensions;
 /// <summary>
 /// Checked reads of the request's account (<c>HttpContext.GetLoggedInAccount()</c>) fields that are never null in practice:
 /// the database stores Email, Nickname, TimeZoneIanaId and AvatarImagePath as NOT NULL, and the anonymous placeholder fills
-/// all of them but the email. <see cref="AccountResponse"/> is a shared DTO whose fields are nullable, so the controllers
+/// all of them but the email and the nickname. <see cref="AccountResponse"/> is a shared DTO whose fields are nullable, so the controllers
 /// used to write <c>!</c> or a made-up fallback (<c>?? "UTC"</c>, <c>?? ""</c>) instead; these reads replace both and throw,
 /// naming the field, if the impossible happens — rather than handing a null or a wrong default on to a service.
 /// </summary>

@@ -218,7 +218,8 @@ public class ServiceFailureReasonContractTests(MaroikWebApplicationFactory facto
 
     /// <summary>
     /// A refused menu delete reports the service's reason too. The real service only refuses a delete when the
-    /// database throws, so a stub service stands in to give the action a reason to pass on.
+    /// database throws or when it would take away the administrators' last route to menu management, so a stub
+    /// service stands in to give the action a recognizable reason to pass on.
     /// </summary>
     [Fact]
     public async Task MenuDeletes_ReportTheServiceReason()

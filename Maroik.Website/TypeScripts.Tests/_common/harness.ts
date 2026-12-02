@@ -3,14 +3,16 @@
  *
  * Each `*.test.ts` calls `loadSite(area, feature, page, fixtureHtml, opts)`, which:
  *   1. resets the jsdom document body to `fixtureHtml`,
- *   2. puts a real jQuery 3.6.0 on `window` (matching the runtime) plus no-op stubs
- *      for every vendored plugin the scripts touch (tabs / datepicker / summernote /
- *      modal / tooltip / validation), and stubs for the `toastr`, `MvcGrid`,
- *      `FullCalendar`, `moment` globals,
+ *   2. puts a real jQuery 3.6.0 on `window` (matching the runtime) plus stubs for
+ *      every vendored plugin the scripts touch (tabs / modal / tooltip / validation
+ *      as no-ops; datepicker / summernote recording their options), and stubs for
+ *      the `toastr`, `MvcGrid`, `FullCalendar`, `moment`, `CodeMirror` and `Chart`
+ *      globals,
  *   3. captures `$.ajax` calls (and lets the test drive their `success` callbacks, or replay
  *      a call through jQuery's real ajax pipeline against a canned HTTP reply),
- *   4. runs the compiled `wwwroot/{area}/custom/{feature}/{page}/js/site.js` in the
- *      window scope (the file is the IIFE-wrapped port, so it self-executes).
+ *   4. runs the role's compiled `_Layout` script (except for `_Layout` itself and the
+ *      account pages), then the compiled `wwwroot/{area}/custom/{feature}/{page}/js/site.js`
+ *      in the window scope (the file is the IIFE-wrapped port, so it self-executes).
  *
  * Tests then dispatch DOM events / call globals and assert on the DOM, the captured
  * ajax calls, toastr, submitted forms, etc.
@@ -45,8 +47,8 @@ export interface AjaxCall {
 }
 
 /**
- * The jsdom window a page runs in: the globals the harness installs (`$`, `toastr`, `MvcGrid`, …) are
- * `unknown` to a test, except `escapeHtml`, which a test may call.
+ * The jsdom window a page runs in. A test reaches the stubs the harness installs (`toastr`, `MvcGrid`, …)
+ * through the {@link SiteHandle}, and may call the `window` helpers `global.d.ts` declares (`escapeHtml`, …).
  */
 export type PageWindow = Window & typeof globalThis;
 

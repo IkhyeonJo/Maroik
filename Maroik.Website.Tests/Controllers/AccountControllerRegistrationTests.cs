@@ -727,7 +727,7 @@ public class AccountControllerRegistrationTests(MaroikWebApplicationFactory fact
     }
 
     /// <summary>
-    /// Regression: a new password over 72 UTF-8 bytes (here 3 + 25 Hangul = 78 bytes, but well under 100
+    /// Regression: a new password over 72 UTF-8 bytes (here 3 + 25 Hangul = 78 bytes, but only 28
     /// characters) used to be reported as "The authentication token is invalid." — although nothing was wrong
     /// with the token. The form must come back (with the token) and say what is wrong with the password, and
     /// the reset token must stay usable.
@@ -878,7 +878,7 @@ public class AccountControllerRegistrationTests(MaroikWebApplicationFactory fact
         string secondHtml = await second.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(System.Net.HttpStatusCode.OK, first.StatusCode);
-        Assert.Equal(System.Net.HttpStatusCode.OK, second.StatusCode); // not answered by the cool-down (which is 429)
+        Assert.Equal(System.Net.HttpStatusCode.OK, second.StatusCode); // not answered by the cool-down (which redirects back to the form)
         Assert.Contains("registerForm", secondHtml, StringComparison.Ordinal);
         using var scope = factory.Services.CreateScope();
         Assert.DoesNotContain(scope.ServiceProvider.GetRequiredService<FakeEmailPublisher>().PublishedMessages, m => m.ToEmail == email);

@@ -1,7 +1,8 @@
 // Maroik.Website - Program.cs
 // Entry point for the Maroik web application.
 // Configures DI services (repositories, services, clients, session, antiforgery, CORS, localization),
-// and builds the ASP.NET Core pipeline. TLS ends at Cloudflare (Cloudflare Tunnel); Kestrel serves plain HTTP.
+// and builds the ASP.NET Core pipeline. TLS ends at the edge (Cloudflare Tunnel, or Caddy under port forwarding; none
+// without a domain — see HostingProfile); Kestrel serves plain HTTP.
 
 using System.Globalization;
 using Maroik.Core.Client.Extensions;
@@ -375,7 +376,7 @@ try
     app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Dashboard}/{action=AnonymousIndex}/{id?}");
-    // Must run immediately before MapStaticAssets so it can 403 role-restricted /admin and /user
+    // Must run before MapStaticAssets so it can 403 role-restricted /admin and /user
     // static file paths before the static file middleware gets a chance to serve them.
     app.UseMiddleware<RoleBasedStaticFileMiddleware>();
     // Also before MapStaticAssets: lazily pull an uploaded avatar from the shared file-storage

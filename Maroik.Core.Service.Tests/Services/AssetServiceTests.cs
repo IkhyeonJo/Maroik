@@ -14,8 +14,8 @@ namespace Maroik.Core.Service.Tests.Services;
 /// <summary>
 /// Unit tests for <see cref="AssetService"/>.
 /// All repository dependencies are replaced with Moq mocks.
-/// Covers asset CRUD, balance adjustments triggered by income/expenditure changes,
-/// and product-name rename propagation.
+/// Covers asset CRUD, search, and product-name renames (their propagation to the
+/// referencing records is the database's ON UPDATE CASCADE, not the service's).
 /// </summary>
 public class AssetServiceTests
 {

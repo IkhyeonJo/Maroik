@@ -8,7 +8,8 @@
  *
  *   • The grid's companion JS dispatches native `CustomEvent`s on `document`
  *     (`rowclick`, `reloadstart/end/fail`, `gridconfigure`) — not jQuery events —
- *     so their handlers take `e: any` and read `e.detail`.
+ *     so their handlers take a `JQuery.TriggeredEvent` and check `e.detail` with
+ *     `conform` before reading it.
  *   • There is no "selected row" variable. Selection is just a CSS class
  *     (`selectedRowColor`) on one `.clsGridRow`; code that needs the current
  *     selection re-scans the rows for that class.
@@ -182,7 +183,7 @@
      * update knows which row to rename.
      *
      * @param errorMessageSelectGridRow localized "pick a row first" text, from
-     *   the button's `data-*` attribute (optional only because `.attr()` is).
+     *   the button's `data-*` attribute.
      */
     function EditAssetGridRow(errorMessageSelectGridRow: string) {
 

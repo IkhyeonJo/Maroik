@@ -2,7 +2,7 @@
  * Shared behavior suite for the four near-identical "board" page scripts:
  *   user/admin Forum/FreeForum and user/admin Management/PrivateNote.
  * They differ only in element-id prefix, endpoint URLs and the JSON key the IsBoardExists reply
- * uses (and the admin builds add a "Noticed" checkbox), so each site.test.ts calls
+ * uses (and the admin Free Forum adds a "Noticed" checkbox), so each site.test.ts calls
  * `describeBoardScript(...)` with its own names — the assertions are the same, the script under
  * test is the compiled one at the matching wwwroot path.
  */
@@ -33,7 +33,7 @@ export interface BoardScriptConfig {
     commentInfix: string;
     /** property of the IsBoardExists reply that carries the post, e.g. "freeBoard" */
     existsKey: string;
-    /** admin builds send a Noticed flag on write */
+    /** whether the page sends a Noticed flag on write (the admin Free Forum only) */
     hasNoticed: boolean;
     /** URL of the attachment-download endpoint */
     downloadAction: string;

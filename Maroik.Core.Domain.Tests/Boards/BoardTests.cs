@@ -3,7 +3,7 @@ namespace Maroik.Core.Domain.Tests.Boards;
 
 /// <summary>
 /// Unit tests for <see cref="Maroik.Core.Domain.Boards.Board"/>.
-/// Covers board creation, update, view incrementing, comment management, lock/pin, and soft-delete.
+/// Covers board creation, update, comment management, lock/pin, and soft-delete.
 /// </summary>
 public class BoardTests
 {

@@ -12,7 +12,7 @@ namespace Maroik.Core.Contract.Tests.ArchitectureRules;
 ///   <item><b>Maroik.FileStorage</b>, the one service whose paths come from a request, is held by the type system: only
 ///         <c>Helpers/StorageFiles.cs</c> names <c>File</c> / <c>Directory</c> / <c>FileStream</c> / <c>FileInfo</c> /
 ///         <c>DirectoryInfo</c>, and every member of <c>StorageFiles</c> takes a <c>StoragePath</c> (which only
-///         <c>StoragePath.ResolveWithinRoot</c> can make) and no <c>string</c>. An unchecked path cannot reach a file.</item>
+///         <c>StoragePath.ResolveWithinRoot</c> / <c>InDirectory</c> can make) and no <c>string</c>. An unchecked path cannot reach a file.</item>
 ///   <item><b>Everywhere else</b> the paths come from server configuration or a fixed folder, and each use is listed in
 ///         <see cref="_allowed"/> by file, member and API, with the reason its path is safe. The list must match the code
 ///         exactly: a new use (a new member, or a new API in a listed member) fails until it is listed after checking where

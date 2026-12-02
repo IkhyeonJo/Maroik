@@ -312,7 +312,7 @@ public class SolutionLayeringArchitectureTests
             "Add these projects to Maroik.slnx (dotnet sln Maroik.slnx add <csproj> --solution-folder <src|tests>): " + string.Join(", ", missing));
     }
 
-    /// <summary>Test projects (and the test-support project) live in the <c>tests</c> solution folder, the rest in <c>src</c>.</summary>
+    /// <summary>Test projects (<c>*.Tests</c>) live in the <c>tests</c> solution folder, the rest in <c>src</c>.</summary>
     [Fact]
     public void EveryProject_MustBeNestedUnderTheMatchingSolutionFolder()
     {

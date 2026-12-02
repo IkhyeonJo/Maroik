@@ -13,7 +13,7 @@ namespace Maroik.Core.Service.Tests.Fixtures;
 /// </summary>
 /// <param name="accountRepository">The account repository they share.</param>
 /// <param name="passwordService">The password service they share.</param>
-/// <param name="mailBodies">The mail client of the flows that send a mail.</param>
+/// <param name="mailBodies">The mail-body composer of the flows that send a mail.</param>
 /// <param name="emailPublisher">The e-mail queue of the flows that send a mail.</param>
 /// <param name="settings">The server settings they share.</param>
 /// <param name="dataProtection">The protector of the mailed tokens.</param>

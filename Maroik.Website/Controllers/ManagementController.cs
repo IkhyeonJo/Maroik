@@ -843,7 +843,7 @@ public class ManagementController(
 
             boardInputViewModel.Content ??= "";
 
-            // The DB-fresh, re-validated account ViewBagPopulatorFilter already loaded for this
+            // The DB-fresh, re-validated account AuthorizationFilter already loaded for this
             // request (via HttpContext.Items) — reuse it instead of re-reading the login-time
             // session snapshot, so a mid-session role change takes effect here immediately.
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
@@ -893,7 +893,7 @@ public class ManagementController(
             if (string.IsNullOrEmpty(boardCommentInputViewModel.Content))
                 return Json(new { result = false, error = localizer["Please enter a comment."].Value });
 
-            // DB-fresh account already loaded by ViewBagPopulatorFilter for this request (see WritePrivateNoteBoard).
+            // DB-fresh account already loaded by AuthorizationFilter for this request (see WritePrivateNoteBoard).
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
             if (loggedInAccount.Role is not (AccountRoles.Admin or AccountRoles.User))
                 return Json(new { result = false, error = localizer["Please Login to write comment."].Value });
@@ -969,7 +969,7 @@ public class ManagementController(
             // Detail view
             case "detail":
             {
-                // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by ViewBagPopulatorFilter
+                // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by AuthorizationFilter
                 // on every request (not the session-cached snapshot), so a mid-session Role change
                 // (e.g. an admin demotion) is reflected immediately in the CanView check below.
                 AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
@@ -1054,7 +1054,7 @@ public class ManagementController(
                     EditBoardId = boardId.Value
                 };
 
-                // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by ViewBagPopulatorFilter
+                // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by AuthorizationFilter
                 // on every request (not the session-cached snapshot) — see the "detail" case above.
                 AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
 
@@ -1098,7 +1098,7 @@ public class ManagementController(
             // List
             default:
             {
-                // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by ViewBagPopulatorFilter
+                // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by AuthorizationFilter
                 // on every request (not the session-cached snapshot) — see the "detail" case above.
                 AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
 
@@ -1183,7 +1183,7 @@ public class ManagementController(
     {
         try
         {
-            // Re-fetched from the database by ViewBagPopulatorFilter on every request.
+            // Re-fetched from the database by AuthorizationFilter on every request.
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
             ServiceValueResult<AttachmentDownload> result = await boardService.OpenAttachedFileAsync(
                 boardId, BoardKinds.PrivateNote, loggedInAccount, HttpContext.RequestAborted);
@@ -1251,7 +1251,7 @@ public class ManagementController(
 
             boardInputViewModel.Content ??= "";
 
-            // DB-fresh account already loaded by ViewBagPopulatorFilter for this request (see WritePrivateNoteBoard).
+            // DB-fresh account already loaded by AuthorizationFilter for this request (see WritePrivateNoteBoard).
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
             if (loggedInAccount.Role is not (AccountRoles.Admin or AccountRoles.User))
                 return Json(new { result = false, error = localizer["Please Login to edit board"].Value });
@@ -1295,7 +1295,7 @@ public class ManagementController(
     {
         try
         {
-            // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by ViewBagPopulatorFilter
+            // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by AuthorizationFilter
             // on every request (not the session-cached snapshot) — see the "detail" case above.
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
 
@@ -1332,7 +1332,7 @@ public class ManagementController(
     {
         try
         {
-            // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by ViewBagPopulatorFilter
+            // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by AuthorizationFilter
             // on every request (not the session-cached snapshot) — see the "detail" case above.
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
 

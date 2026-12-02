@@ -14,9 +14,9 @@ namespace Maroik.Website.Tests.Controllers;
 /// <c>UpdateProfileAvatar</c>'s success path is not covered here: it calls
 /// <c>ProfileService.UploadAndUpdateAvatarAsync</c>, which stores the image through the
 /// file-storage service (<c>ServerSetting.FileStorageBaseUrl</c>) — not running in this test
-/// environment, so a real upload always fails at that step. Only the controller-level validation
-/// branches that return before the service is reached (missing file, oversized file, disallowed
-/// extension) are exercised.
+/// environment, so a real upload always fails at that step. Only the refusals that return before
+/// that step are exercised: a missing file (refused by the controller before the service is
+/// reached) and a disallowed extension (refused by the service before it stores anything).
 /// </summary>
 [Collection("Website Integration")]
 public class ManagementControllerProfileTests(MaroikWebApplicationFactory factory)
