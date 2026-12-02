@@ -342,6 +342,22 @@ export function describeCalendarCommon(c: CalendarCommon): void {
             expect(h.$("#lblCalendar7 .edit-calendar, #lblCalendar7 .delete-calendar").map((_, i) => i.id).get()).toEqual(["", ""]);
         });
 
+        // Regression: the entry a create appends had a checkbox without the `chkCalendar` class the server-rendered entries
+        // carry, so toggling it reloaded nothing until the page was reloaded.
+        it("toggling a created calendar's checkbox reloads the events, as the server-rendered entries do", () => {
+            const h = build();
+            spyModal(h);
+            h.$("#formCreateCalendar").trigger("submit");
+            successOf(h.lastAjax())({ result: true, message: "made", calendar: { id: 7, name: "Beta", htmlColorCode: "#abcdef" } });
+            const before = eventCalls(h).length;
+
+            h.$("#lblCalendar7 input[type='checkbox']").prop("checked", false).trigger("change");
+
+            expect(eventCalls(h)).toHaveLength(before + 1);
+            // The list is in name order now (Alpha 2, Beta 7, Mid 3, Zeta 1): my checked ones come as 3 then 1, then any "other" ones.
+            expect(JSON.parse(String(lastOf(eventCalls(h)).data))).toEqual({ Calendars: [{ Id: 3 }, { Id: 1 }, ...c.checkedIds.slice(2)] });
+        });
+
         // The server orders the list with the request culture (CalendarService: OrderBy(Name) under the
         // request's CurrentCulture) and publishes that culture as #calendarNameCulture; the client re-sorts with it.
         it.each([
