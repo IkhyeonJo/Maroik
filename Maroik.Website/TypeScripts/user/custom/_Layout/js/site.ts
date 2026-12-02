@@ -1,11 +1,9 @@
 /**
  * Shared layout script for the **user** area.
  *
- * Loaded once on every signed-in user page by `Views/Shared/_Layout.cshtml`, before
- * the page's own script. It puts the shared helpers on `window` (`escapeHtml`, the
- * runtime checks — `check`, `onReply`, `byId`, `fieldValue`, … — and the amount-field
- * formatting) and provides three cross-cutting concerns that every page needs and
- * none should re-implement:
+ * Loaded once on every signed-in user page by `Views/Shared/_Layout.cshtml`. It
+ * provides three cross-cutting concerns that every page needs and none should
+ * re-implement:
  *
  *   1. Session-expiry recovery — any unhandled AJAX error redirects to the
  *      anonymous dashboard (the request most likely failed because the session
@@ -19,14 +17,13 @@
  * IIFE and has no `import` / `export`, so it stays a plain global `<script>`.
  * The IIFE keeps its top-level names (`ChangeCulture`, `inFlightPostCount`, …)
  * from colliding with the other per-page scripts compiled in the same `tsc`
- * program. Every jQuery handler is bound with `.off(...).on(...)` (the document /
- * window ones namespaced `.<name>._Layout`) so re-running the script can never
- * stack duplicates.
+ * program. Every jQuery handler is namespaced (`.<name>._Layout`) and bound with
+ * `.off(...).on(...)` so re-running the script can never stack duplicates.
  */
 (function() {
     // Shared HTML-escaping helper for pages that interpolate user-controlled text (e.g. a
     // calendar name) into a raw HTML template literal. Declared once here — loaded before every
-    // user page's own script — instead of duplicated per page (see user/custom/Calendar/UserIndex).
+    // user page's own script — instead of duplicated per page (see user/Calendar/UserIndex).
     window.escapeHtml = function(value: string): string {
         return value.replace(/[&<>"']/g, function(ch: string) {
             switch (ch) {

@@ -8,7 +8,7 @@ namespace Maroik.Website.Tests.Controllers;
 
 /// <summary>
 /// Integration tests for the FixedExpenditure action group of <c>NoticeController</c>
-/// (all <c>[RequiredHttpPostAccess(Role = AccountRoles.User)]</c>-gated). Mirrors
+/// (all <c>[RequiredHttpPostAccess(Role = Role.User)]</c>-gated). Mirrors
 /// <c>NoticeControllerFixedIncomeTests</c> — see that file for the Testcontainers/real-schema
 /// rationale.
 /// </summary>
@@ -48,9 +48,10 @@ public class NoticeControllerFixedExpenditureTests(MaroikWebApplicationFactory f
         return session;
     }
 
-    // MyDepositAsset is required by FixedExpenditureInputViewModel.Validate only for a "transfer"
-    // sub-class; this MainClass/SubClass combo isn't one, so the non-empty placeholder is not
-    // needed by validation, and the service never actually uses the value.
+    // MyDepositAsset carries [Required] on FixedExpenditureInputViewModel (like the plain
+    // ExpenditureInputViewModel — see AccountBookControllerIncomeExpenditureTests), so it needs
+    // a non-empty placeholder even though this MainClass/SubClass combo isn't a "transfer" type
+    // and the service never actually uses the value.
     private static object ValidPayload(long id = 0, string content = "Rent") => new
     {
         Id = id,

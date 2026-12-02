@@ -133,8 +133,9 @@
             : $divEditFixedExpenditureMyDepositAsset.hide();
     }
 
-    // Localized month / day names for the datepicker plus the two extra button captions, each
-    // read with `fieldValue` from a hidden input the view rendered (a missing input throws).
+    // Localized month / day names for the datepicker plus the two extra button captions (asserted
+    // `Record<string, string>`: each holds a string, which `.val()` types as a wider union);
+    // `PrevText` / `NextText` are read PascalCase to match the keys.
     const localizer = {
         PrevText: fieldValue($("#localizerPrevText")),
         NextText: fieldValue($("#localizerNextText")),
@@ -467,7 +468,7 @@
      * (`IsFixedExpenditureExists`), fills the form, re-filters the subclass and
      * deposit-day selects, toggles the deposit-asset block, and (when the record
      * has no explicit `myDepositAsset`) falls back to the payment method for
-     * that select, and sets the "unpunctuality" (always notify) checkbox.
+     * that select.
      *
      * @param errorMessageSelectGridRow localized "pick a row first" text from a `data-*` attribute.
      */
@@ -536,7 +537,7 @@
         return undefined;
     }
 
-    /** Edit-fixed-expenditure modal submit: same shape as `CreateFixedExpenditure` plus `Id` and `Unpunctuality`. */
+    /** Edit-fixed-expenditure modal submit: same shape as `CreateFixedExpenditure` plus `ID` and `Unpunctuality`. */
     function UpdateFixedExpenditure() {
 
         if (!$formEditFixedExpenditure.valid()) {

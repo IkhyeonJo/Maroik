@@ -11,8 +11,8 @@
  *     "view" in the popup fetches the full event (`IsOtherCalendarEventExists`)
  *     and fills a **read-only** modal (summernote disabled, every input
  *     `disabled`), rebuilding the reminder rows from the event's
- *     `serializedCalendarReminders` — for a visitor the server sends none
- *     (`[]`), so no row is drawn.
+ *     `serializedCalendarReminders` — `Email`-method reminders are skipped
+ *     because anonymous visitors don't see those.
  *   • Toggling an "other calendars" checkbox reloads the visible events
  *     (`RefreshCalendarEvents`).
  *   • Inline images are base64 payloads turned into object URLs client-side;
@@ -107,8 +107,8 @@
     const maxHoursBeforeEvent = parseInt(optionalFieldValue($("#maxHoursBeforeEvent")) ?? "", 10);
     const maxDaysBeforeEvent = parseInt(optionalFieldValue($("#maxDaysBeforeEvent")) ?? "", 10);
     const maxWeeksBeforeEvent = parseInt(optionalFieldValue($("#maxWeeksBeforeEvent")) ?? "", 10);
-    // "Notify at HH:MM" options for all-day reminders, published by the server
-    // (CalendarViewModelMapper / CalendarReminderPolicy).
+    // "Notify at HH:MM" options for all-day reminders and the default selection, both published
+    // by the server (CalendarViewModelMapper / CalendarReminderPolicy).
     const reminderTimeIntervals = parseJson(optionalFieldValue($("#reminderTimeIntervals")) || "[]", check.array(check.string), "#reminderTimeIntervals");
 
     /** base64 -> Blob, for turning the server-embedded inline-image payloads into object URLs. */
@@ -137,8 +137,9 @@
         });
     }
 
-    // Localized FullCalendar UI strings + reminder labels + validation messages, each read with
-    // `fieldValue` from a hidden input the view rendered from the resource files (a missing input throws).
+    // Localized FullCalendar UI strings + reminder labels + validation messages, each from a
+    // hidden input the view rendered from the resource files (asserted `Record<string, string>`:
+    // each holds a string, which `.val()` types as a wider union).
     const localizer = {
         Minutes: fieldValue($("#localizerMinutes")),
         Hours: fieldValue($("#localizerHours")),
@@ -301,7 +302,7 @@
                         $divOtherCalendarEventPopupAllDayUnchecked.show();
                     }
 
-                    // Position the popup below the event, beside it (see placeEventPopup).
+                    // Position the popup at the event's bottom-right corner.
                     placeEventPopup(popup, arg.el).data("event-id", arg.event.id);
 
                     $viewOtherCalendarEventPopup.trigger("focus");
@@ -416,8 +417,8 @@
                                         $viewCalendarEventStatus.val(calendarEvent.status);
 
                                         // --- Rebuild the reminder rows (read-only) ---
-                                        // Every generated control is `disabled`. A visitor is sent
-                                        // no reminders (`[]`), so normally no row is drawn.
+                                        // Every generated control is `disabled`, and `Email`-method
+                                        // reminders are skipped (not shown to anonymous visitors).
                                         $divViewEventNotificationAllDayChecked.hide();
                                         $divViewEventNotificationAllDayUnchecked.hide();
 

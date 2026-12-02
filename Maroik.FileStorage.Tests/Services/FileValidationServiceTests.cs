@@ -13,9 +13,9 @@ namespace Maroik.FileStorage.Tests.Services;
 /// <summary>
 /// Direct unit tests for <see cref="FileValidationService"/>, constructed with a mocked
 /// <see cref="IClamavClient"/> (no HTTP pipeline). <see cref="Controllers.FileControllerTests"/>
-/// already exercises the validation-failure branches end-to-end; this class adds the happy
-/// path in detail -- a fully valid file is validated, written to disk with its bytes intact,
-/// and chmod'ed to 644 (which the controller tests do not check) -- plus a
+/// already exercises the validation-failure branches end-to-end; this class adds the one
+/// path that isn't covered anywhere else in the repo -- the happy path where a fully valid
+/// file is validated, written to disk with its bytes intact, and chmod'ed to 644 -- plus a
 /// few direct-unit-test equivalents of the existing validation branches for completeness.
 /// </summary>
 public class FileValidationServiceTests
@@ -189,6 +189,7 @@ public class FileValidationServiceTests
 
     // -- Invalid / empty file ---------------------------------------------------
 
+    /// <summary>Validate and save async returns invalid file, when file is null.</summary>
     /// <summary>
     /// An upload whose name is not a plain file name ("..", ".") is refused before anything else is checked or written: joined to
     /// the target directory it would name the directory itself or its parent.
@@ -208,7 +209,6 @@ public class FileValidationServiceTests
         scan.VerifyNoOtherCalls();
     }
 
-    /// <summary>Validate and save async returns invalid file, when file is null.</summary>
     [Fact]
     public async Task ValidateAndSaveAsync_ReturnsInvalidFile_WhenFileIsNull()
     {

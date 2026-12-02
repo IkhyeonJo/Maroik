@@ -23,7 +23,7 @@ public sealed class UnitOfWorkTests(DatabaseFixture database) : RepositoryTestBa
 
     // -- Null-guard paths (no BeginAsync) -------------------------------------
 
-    /// <summary>Verifies that <c>CommitAsync</c> does not throw when <c>BeginAsync</c> was not called.</summary>
+    /// <summary>Verifies that <c>CommitAsync</c> does not throw when being was not called.</summary>
     [Fact]
     public async Task CommitAsync_DoesNotThrow_WhenBeginWasNotCalled()
     {
@@ -34,7 +34,7 @@ public sealed class UnitOfWorkTests(DatabaseFixture database) : RepositoryTestBa
         Assert.Null(ex);
     }
 
-    /// <summary>Verifies that <c>RollbackAsync</c> does not throw when <c>BeginAsync</c> was not called.</summary>
+    /// <summary>Verifies that <c>RollbackAsync</c> does not throw when being was not called.</summary>
     [Fact]
     public async Task RollbackAsync_DoesNotThrow_WhenBeginWasNotCalled()
     {

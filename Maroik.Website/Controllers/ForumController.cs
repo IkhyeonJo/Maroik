@@ -55,7 +55,7 @@ public class ForumController(
 
             boardInputViewModel.Content ??= "";
 
-            // The DB-fresh, re-validated account AuthorizationFilter already loaded for this
+            // The DB-fresh, re-validated account ViewBagPopulatorFilter already loaded for this
             // request (via HttpContext.Items) — reuse it instead of re-reading the login-time
             // session snapshot, so a mid-session role change takes effect here immediately.
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
@@ -106,7 +106,7 @@ public class ForumController(
             if (string.IsNullOrEmpty(boardCommentInputViewModel.Content))
                 return Json(new { result = false, error = localizer["Please enter a comment."].Value });
 
-            // DB-fresh account already loaded by AuthorizationFilter for this request (see WriteFreeBoard).
+            // DB-fresh account already loaded by ViewBagPopulatorFilter for this request (see WriteFreeBoard).
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
             if (loggedInAccount.Role is not (AccountRoles.Admin or AccountRoles.User))
                 return Json(new { result = false, error = localizer["Please Login to write comment."].Value });
@@ -193,7 +193,7 @@ public class ForumController(
 
                 try
                 {
-                    // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by AuthorizationFilter
+                    // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by ViewBagPopulatorFilter
                     // on every request (not the session-cached snapshot), so a mid-session Role
                     // change (e.g. an admin demotion) is reflected immediately in the CanView check
                     // below — matching the "edit" case's use of HttpContext.GetLoggedInAccount().
@@ -264,7 +264,7 @@ public class ForumController(
                     BoardResponse? freeBoard = await boardService.GetBoardByIdAsync(boardId.Value, BoardKinds.FreeForum, ct);
                     BoardAttachedFileDto? boardAttachedFile = await boardService.GetAttachedFileByBoardIdAsync(boardId.Value, ct);
 
-                    // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by AuthorizationFilter
+                    // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by ViewBagPopulatorFilter
                     // on every request (not the session-cached snapshot), so ownership is always checked
                     // against the account's current state. The edit page is owner-only (no admin bypass).
                     AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
@@ -304,7 +304,7 @@ public class ForumController(
                 const int pageSize = BoardListPaging.PageSize;
                 page = BoardListPaging.PageOf(page);
 
-                // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by AuthorizationFilter
+                // The account from HttpContext.GetLoggedInAccount() is re-fetched from the database by ViewBagPopulatorFilter
                 // on every request (not the session-cached snapshot), so a mid-session Role change
                 // is reflected immediately in the locked-post visibility rule below — same
                 // rationale as the "detail" case above.
@@ -383,7 +383,7 @@ public class ForumController(
     {
         try
         {
-            // Re-fetched from the database by AuthorizationFilter on every request.
+            // Re-fetched from the database by ViewBagPopulatorFilter on every request.
             AccountResponse viewer = HttpContext.GetLoggedInAccount();
             ServiceValueResult<AttachmentDownload> result = await boardService.OpenAttachedFileAsync(boardId, BoardKinds.FreeForum, viewer, ct);
             if (!result.Success)
@@ -413,7 +413,7 @@ public class ForumController(
         try
         {
             BoardResponse? board = await boardService.GetBoardByIdAsync(id, BoardKinds.FreeForum, ct);
-            // The account is re-fetched from the database by AuthorizationFilter on every request.
+            // The account is re-fetched from the database by ViewBagPopulatorFilter on every request.
             return board == null || !boardService.CanView(board, HttpContext.GetLoggedInAccount())
                 ? Json(new { result = false, error = localizer["Input is invalid"].Value })
                 : Json(new { result = true, freeBoard = new { id = board.Id } });
@@ -445,7 +445,7 @@ public class ForumController(
 
             boardInputViewModel.Content ??= "";
 
-            // DB-fresh account already loaded by AuthorizationFilter for this request (see WriteFreeBoard).
+            // DB-fresh account already loaded by ViewBagPopulatorFilter for this request (see WriteFreeBoard).
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
             if (loggedInAccount.Role is not (AccountRoles.Admin or AccountRoles.User))
                 return Json(new { result = false, error = localizer["Please Login to edit board."].Value });
@@ -488,7 +488,7 @@ public class ForumController(
     {
         try
         {
-            // Re-fetched from the database by AuthorizationFilter on every request.
+            // Re-fetched from the database by ViewBagPopulatorFilter on every request.
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
 
             ServiceResult result = await boardService.DeleteBoardAsync(
@@ -520,7 +520,7 @@ public class ForumController(
     {
         try
         {
-            // Re-fetched from the database by AuthorizationFilter on every request.
+            // Re-fetched from the database by ViewBagPopulatorFilter on every request.
             AccountResponse loggedInAccount = HttpContext.GetLoggedInAccount();
 
             ServiceResult result = await boardService.DeleteCommentAsync(

@@ -44,8 +44,8 @@
      * to surface an error via `alert`).
      *
      * All three parameters are localized error strings passed in from the
-     * `data-*` attributes of the file input (read with `attribute`, which throws
-     * when one is missing).
+     * `data-*` attributes of the file input; they are optional only because
+     * `.attr()` returns `string | undefined`.
      *
      * @param noFileAttachedErrorMessage    shown when nothing was selected.
      * @param fileSizeLimitationErrorMessage shown when the file is empty or over `maxFileSize`.
@@ -103,10 +103,9 @@
 
     /**
      * Handles the change-password form submit: bail if client validation fails,
-     * otherwise POST `{ Password, NewPassword }` as JSON. On success the message
-     * is shown in an `alert` and the browser goes to the sign-in page; a refusal
-     * is a toastr error and the page stays put. Always returns `false` so the
-     * form never performs its own navigation.
+     * otherwise POST `{ Password, NewPassword }` as JSON and report the outcome
+     * with a toastr message. Always returns `false` so the form never performs
+     * its own navigation — the page stays put.
      */
     function UpdateProfilePassword() {
 

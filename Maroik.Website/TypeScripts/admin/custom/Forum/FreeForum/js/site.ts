@@ -29,8 +29,8 @@
         check.object({ result: check.literal(true), file: check.object({ fileContents: check.string, contentType: check.string }), filePath: check.string }),
         check.object({ result: check.literal(false), errorMessage: check.string }));
     const freeBoardReply = replies.read({ freeBoard: check.object({ id: check.number }) });
-    // Cached element references. Many of these exist only on one sub-view; jQuery
-    // calls on an empty set do nothing, and `.length` is checked where the code must know.
+    // Cached element references. Many of these exist only on one sub-view, so
+    // their `.length` is checked before use.
     const $writeBoardContent = $("#writeBoardContent");
     const $editBoardContent = $("#editBoardContent");
     const $confirmDeleteBoardDialogModal = $("#confirmDeleteBoardDialogModal");
@@ -94,8 +94,8 @@
         });
     }
 
-    // Only one localized value is needed here — the summernote UI language, read with
-    // `fieldValue` (a missing input throws).
+    // Only one localized value is needed here — the summernote UI language (asserted
+    // `Record<string, string>`: each holds a string, which `.val()` types as a wider union).
     const localizer = {
         IETFLanguageTag: fieldValue($("#localizerIETFLanguageTag"))
     };
@@ -557,7 +557,7 @@
         return EditUploadFile(instanceOf(event.currentTarget, HTMLInputElement, "the file input"), attribute($(event.currentTarget), "data-errorMessage"));
     });
 
-    // Per-comment delete links (one per comment, hence the class selector).
+    // Per-comment delete links (a NodeList, hence the class selector).
     $aFreeForumDeleteComment.off("click").on("click", function(event) {
         event.preventDefault();
         DeleteComment(attribute($(this), "data-commentId"), attribute($(this), "data-detailBoardId"), attribute($(this), "data-detailCurrentPage"));
@@ -591,7 +591,7 @@
             $detailBoardContent.show();
         } else if ($editBoardContent.length > 0 && $divEditBoardContent.is(":hidden")) {
             // Edit view: same rehydration, but the HTML lives inside summernote
-            // (`.summernote("code")` gets/sets it) rather than a plain element.
+            // (`summernote('code')` gets/sets it) rather than a plain element.
             const parser = new DOMParser();
             const htmlDoc = parser.parseFromString($editBoardContent.summernote("code"), "text/html");
 

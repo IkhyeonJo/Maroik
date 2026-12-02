@@ -9,7 +9,7 @@ namespace Maroik.Website.Tests.Controllers;
 /// <summary>
 /// The account-book forms (Asset / Income / Expenditure) show the amount with a comma between every
 /// three integer digits as it is typed, and post that text ("1,234,567.5"). The controller parses it with
-/// <c>IFinancePolicyService.TryParseAmount</c> (<c>FinanceAmountPolicy.TryParseInput</c>): well-formed text is stored as the number it shows, and any
+/// <c>FinanceAmountPolicy.TryParseInput</c>: well-formed text is stored as the number it shows, and any
 /// other text is refused as "Input is invalid" without touching the database.
 /// </summary>
 [Collection("Website Integration")]

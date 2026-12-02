@@ -118,8 +118,10 @@
             : $divEditExpenditureMyDepositAsset.hide();
     }
 
-    // Localized month / day names for the datepicker, each read with `fieldValue` from a hidden
-    // input the view rendered from the resource files (a missing input throws).
+    // Localized month / day names for the datepicker, from hidden inputs the view rendered from
+    // the resource files (asserted `Record<string, string>`: each holds a string, which `.val()`
+    // types as a wider union). `PrevText` / `NextText` are read PascalCase to match the object
+    // keys.
     const localizer = {
         PrevText: fieldValue($("#localizerPrevText")),
         NextText: fieldValue($("#localizerNextText")),
@@ -187,8 +189,8 @@
     $(function() {
         $createExpenditureTabs.tabs();
         $editExpenditureTabs.tabs();
-        // The `setTimeout(fn, 1)` callbacks in `beforeShow` / `onChangeMonthYear`
-        // are empty: they schedule a timer that does nothing.
+        // The empty `setTimeout(fn, 1)` callbacks are a jQuery-UI datepicker
+        // nudge (defer a repaint so the button panel lays out).
         $createExpenditureDate.datepicker({
             showButtonPanel: true,
             beforeShow: function() {
@@ -432,7 +434,7 @@
         ToggleEditExpenditureMyDepositAsset(editExpenditureSubClass.value);
     }
 
-    /** Edit-expenditure modal submit: same shape as `CreateExpenditure` plus `Id`. */
+    /** Edit-expenditure modal submit: same shape as `CreateExpenditure` plus `ID`. */
     function UpdateExpenditure() {
 
         if (!$formEditExpenditure.valid()) {

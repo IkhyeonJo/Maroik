@@ -3,16 +3,14 @@
 // Loading the jQuery typings first makes the overloads declared below the ones TypeScript tries first.
 /*
  * Ambient declarations for globals loaded via <script> in Views/Shared/_Layout.cshtml
- * (jsTree and CodeMirror by the one page view that uses each) that have no matching @types
- * package, plus the shared helpers each role's _Layout script puts on `window`.
+ * (and Views/Account/_Layout.cshtml) that have no matching @types package.
  *
  * This file has NO top-level import/export, so it stays a global script and its
  * declarations apply across every TypeScripts/**\/*.ts without an import.
  * (import("x") in a *type* position does not turn the file into a module.)
  */
 
-// NonFactors MVC.Grid client companion (NuGet package NonFactors.Grid.Mvc6, version 8) —
-// wwwroot/{area}/js/mvc-grid/nonfactors-mvc-grid-attribute.js (nonfactors-mvc-grid.js only instantiates it).
+// NonFactors MVC.Grid 6 client companion — wwwroot/{area}/js/mvc-grid/nonfactors-mvc-grid.js.
 // Not published to npm (NuGet-ecosystem vendored JS). Typed loosely to the surface the
 // custom scripts actually touch: new MvcGrid(el), .url.searchParams, .reload().
 declare class MvcGrid {
@@ -40,7 +38,7 @@ interface Window {
 declare const FullCalendar: typeof import("@fullcalendar/core");
 
 // moment 2.30.1 global build — wwwroot/{area}/plugins/moment/moment.min.js.
-// Backed (type-only) by the moment@2.31.0 dev dependency (ships its own d.ts).
+// Backed (type-only) by the moment@2.30.1 dev dependency (ships its own d.ts).
 declare const moment: typeof import("moment");
 
 // Bootstrap 4 modal plugin — wwwroot/{area}/plugins/bootstrap/js/bootstrap.bundle.min.js
@@ -81,7 +79,7 @@ interface JQuery<TElement = HTMLElement> {
     datepicker(options: DatepickerSetupOptions): this;
 }
 
-// The datepicker `minDate` setter (window.setMinDate takes the picker as its first argument). @types/jqueryui resolves the
+// The datepicker `minDate` setter (window.setMinDate takes the picker as this). @types/jqueryui resolves the
 // call to its catch-all `option` overload, which answers `any`, and an augmenting overload is never tried
 // before it, so the setter is typed through this interface instead.
 interface DatepickerMinDateSetter {
@@ -320,7 +318,7 @@ interface Window {
 }
 
 // jsTree 3.3.17 — wwwroot/user/plugins/jstree (the File Manager's folder tree, FileManager/UserIndex). No @types package is used,
-// as with MvcGrid and CodeMirror: only the surface the page script touches is declared.
+// as with MvcGrid and FullCalendar: only the surface the page script touches is declared.
 /** One node as the page hands it to jsTree (`text` is HTML to jsTree, so the page escapes it). */
 interface JsTreeNodeData {
     id: string;

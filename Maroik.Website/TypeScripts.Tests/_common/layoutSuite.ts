@@ -1,7 +1,7 @@
 /*
  * Shared behavior suite for the three `_Layout` scripts (admin / user / anonymous): session-expiry
  * recovery, culture switching, the double-submit guard and the bfcache reset. The admin and user
- * scripts additionally publish `escapeHtml`.
+ * scripts additionally publish `escapeHtml` and the default upload-size fallback.
  */
 import { describe, it, expect } from "vitest";
 import { loadSite, antiForgery, hidden, hiddenByStyle, type SiteHandle, successOf, present } from "@tests/_common/harness";

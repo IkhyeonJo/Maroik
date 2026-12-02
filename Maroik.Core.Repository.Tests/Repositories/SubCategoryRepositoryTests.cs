@@ -9,7 +9,7 @@ namespace Maroik.Core.Repository.Tests.Repositories;
 
 /// <summary>
 /// Tests for <see cref="SubCategoryRepository"/> against a real PostgreSQL database (Testcontainers)
-/// preloaded with the <c>Init.sql</c> schema and seed data (16 sub-categories).
+/// preloaded with the <c>Init.sql</c> schema and seed data (14 sub-categories).
 /// <c>SubCategory</c> carries the FK <c>SubCategory_fk_0</c> to <c>Category.ID</c> (unenforced by
 /// InMemory) plus <c>SubCategory_Role_check</c> / <c>SubCategory_Order_check</c>. Every test creates
 /// a real parent category and scopes the global <c>GetAllAsync</c> assertions to its own rows.

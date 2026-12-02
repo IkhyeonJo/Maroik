@@ -4,9 +4,9 @@ namespace Maroik.Core.Domain.Boards;
 
 /// <summary>
 /// Canonical board-type discriminator strings stored verbatim in <see cref="Board.Type"/>.
-/// This is the single source of truth for board-type values across every layer — the service
-/// and test code reference these constants directly, and the presentation reaches them through
-/// the Service layer's <c>BoardKinds</c>, rather than keeping a parallel enum. Living in the domain keeps board rules such as
+/// This is the single source of truth for board-type values across every layer — the service,
+/// presentation, and test code all reference these constants directly rather than keeping a
+/// parallel enum. Living in the domain keeps board rules such as
 /// <see cref="Board.CanBeViewedBy(string?, bool)"/> free of any Contract/Website dependency.
 /// </summary>
 public static class BoardTypes

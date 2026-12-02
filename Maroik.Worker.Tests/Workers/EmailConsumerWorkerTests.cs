@@ -17,7 +17,7 @@ namespace Maroik.Worker.Tests.Workers;
 /// <summary>
 /// Unit tests for <see cref="EmailConsumerWorker.OnMessageReceivedAsync"/> — the per-message
 /// ack/nack decision that keeps a single poison message from blocking the "maroik.email" queue.
-/// The channel is injected directly (via the internal <c>Channel</c> field, exposed to this
+/// The channel is injected directly (via the internal <c>_channel</c> field, exposed to this
 /// assembly through <see cref="System.Runtime.CompilerServices.InternalsVisibleToAttribute"/>)
 /// so the connection/consume loop in <c>ExecuteAsync</c> doesn't need to run.
 /// </summary>

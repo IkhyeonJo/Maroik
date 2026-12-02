@@ -8,7 +8,7 @@ namespace Maroik.Website.Tests.Controllers;
 
 /// <summary>
 /// Integration tests for the FixedIncome action group of <c>NoticeController</c>
-/// (all <c>[RequiredHttpPostAccess(Role = AccountRoles.User)]</c>-gated). Representative of the two
+/// (all <c>[RequiredHttpPostAccess(Role = Role.User)]</c>-gated). Representative of the two
 /// near-identical resource groups on this controller (FixedIncome/FixedExpenditure);
 /// FixedExpenditure is covered separately in <c>NoticeControllerFixedExpenditureTests</c>.
 ///
@@ -198,9 +198,11 @@ public class NoticeControllerFixedIncomeTests(MaroikWebApplicationFactory factor
         Assert.Equal("BusinessIncome", updated.SubClass);
         Assert.Equal("updated", updated.Note);
         // Not asserting Unpunctuality here: FixedIncome.Update()'s signature has no
-        // unpunctuality parameter (nor does FixedIncome.Register()); FixedIncomeService applies
-        // the request's flag separately (ApplyUnpunctuality, on create and update alike), and
-        // FixedIncomeServiceTests cover it.
+        // unpunctuality parameter, so UpdateFixedIncome silently cannot change it regardless of
+        // what the request carries (same for CreateFixedIncome → FixedIncome.Register()). Minor,
+        // likely-intentional (probably meant to be set by an automated "missed schedule" process
+        // rather than directly by the user), but worth knowing if the edit form actually exposes
+        // a checkbox for it — that would be a silent no-op from the user's perspective.
     }
 
     /// <summary>Update fixed income unknown id returns failure result.</summary>

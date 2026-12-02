@@ -8,7 +8,7 @@ namespace Maroik.Core.Repository.Tests.Repositories;
 /// <summary>
 /// Tests for <see cref="CalendarEventRepository"/> against a real PostgreSQL database
 /// (Testcontainers) preloaded with the <c>Init.sql</c> schema and seed data
-/// (4 events). <c>CalendarEvent</c> has the FK <c>CalendarEvent_fk_0</c> to <c>Calendar.ID</c>
+/// (~1,880 events). <c>CalendarEvent</c> has the FK <c>CalendarEvent_fk_0</c> to <c>Calendar.ID</c>
 /// (unenforced by InMemory) plus the checks <c>CalendarEvent_Status_check</c> (Busy/Free),
 /// <c>CalendarEvent_EndDate_check</c> (<c>EndDate &gt;= StartDate</c>) and
 /// <c>CalendarEvent_Title_check</c>. Every test creates a real parent calendar and scopes to its id.

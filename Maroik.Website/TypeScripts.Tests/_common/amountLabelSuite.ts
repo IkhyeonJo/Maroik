@@ -1,8 +1,7 @@
 /*
  * Shared behavior for the finance pages' "amount label" lookup: changing the payment method / deposit asset asks the
- * server (the selection URL-encoded) for the currency label shown next to the amount, and draws the label the reply
- * carries, whether the lookup was accepted or refused — on both the creation and the edit form. (The toast for a failed
- * request is each page's own test.)
+ * server for the currency label shown next to the amount, and draws it (or a localized error) — success and failure,
+ * on both the creation and the edit form.
  */
 import { describe, it, expect } from "vitest";
 import { successOf } from "@tests/_common/harness";

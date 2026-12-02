@@ -47,7 +47,7 @@ public class RabbitMqEmailPublisherTests
 
     // A short grace window so tests exercising the "connection dropped" path don't pay a real
     // multi-second sleep (the production default, sourced from ConnectionFactory.NetworkRecoveryInterval,
-    // is 5s — see RabbitMqQueuePublisher's _connectionRecoveryGraceWindow).
+    // is 5s — see RabbitMqEmailPublisher's constructor).
     private static readonly TimeSpan _testRecoveryGraceWindow = TimeSpan.FromMilliseconds(20);
 
     /// <summary>Builds the publisher under test over the mocked factory with a short reconnect grace window.</summary>

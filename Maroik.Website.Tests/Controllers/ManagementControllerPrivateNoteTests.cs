@@ -14,7 +14,7 @@ namespace Maroik.Website.Tests.Controllers;
 /// <c>DeleteComment</c>/<c>IsBoardExists</c>/<c>WritePrivateNoteComment</c>.
 /// Mirrors <c>ForumControllerBoardTests</c>/<c>ForumControllerWriteEditTests</c>, with
 /// one behavioral difference worth calling out: unlike Forum's <c>IsBoardExists</c> (any
-/// logged-in user may check any non-deleted board, a locked one only its writer or an admin), PrivateNote's <c>IsBoardExists</c> only
+/// logged-in user may check any non-deleted board), PrivateNote's <c>IsBoardExists</c> only
 /// returns <c>true</c> when the caller is the board's own writer — a private note isn't visible
 /// to anyone else, including via this existence check.
 /// </summary>

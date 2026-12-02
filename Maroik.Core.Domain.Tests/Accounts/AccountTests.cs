@@ -6,7 +6,7 @@ namespace Maroik.Core.Domain.Tests.Accounts;
 /// <summary>
 /// Unit tests for <see cref="Maroik.Core.Domain.Accounts.Account"/>.
 /// Covers creation validation, email confirmation, password reset flow, login attempt tracking,
-/// lock/unlock, admin update, soft-delete, and service-terms acceptance.
+/// lock/unlock, admin update, soft-delete, profile update, and service-terms acceptance.
 /// </summary>
 public class AccountTests
 {

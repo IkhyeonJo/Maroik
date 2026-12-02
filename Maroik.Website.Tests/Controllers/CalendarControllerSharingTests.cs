@@ -31,9 +31,9 @@ public class CalendarControllerSharingTests(MaroikWebApplicationFactory factory)
     /// <summary>
     /// Creates a calendar as the given (Admin) session, then calls <c>GetCalendarShareds</c> —
     /// which backfills a <c>CalendarShared</c> row for every calendar the caller owns — so the
-    /// new calendar has one (both flags false) before <c>UpdateCalendarShared</c> is exercised.
-    /// <c>UpdateCalendarShared</c> itself upserts (it creates a missing row), so the backfilled row
-    /// matters mainly to the never-shared case below
+    /// new calendar has one before <c>UpdateCalendarShared</c> is exercised. Without this
+    /// backfill step, <c>UpdateCalendarShared</c> would silently no-op: its repository call is a
+    /// plain EF "find the existing row, then overwrite" that does nothing if the row is missing
     /// (see <c>CalendarControllerReadOnlyTests.GetCalendarShareds_AdminSession_ReturnsSuccessResult</c>).
     /// </summary>
     private async Task<long> CreateCalendarAndBackfillSharedAsync(AuthenticatedSession admin, string name)

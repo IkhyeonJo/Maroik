@@ -10,7 +10,7 @@ namespace Maroik.Core.Service.Tests.Extensions;
 /// Unit tests for <see cref="AssetBalanceOrdinalLockExtensions.GetAssetsOrdinalAsync"/>.
 /// Verifies the deadlock-avoidance contract: assets are always requested from the batched
 /// row-locking query in <see cref="StringComparer.Ordinal"/> order regardless of caller-supplied
-/// order, duplicate names are only requested once, and empty/null names are filtered out before
+/// order, duplicate names are only requested once, and blank/null names are filtered out before
 /// the single batched call — all-in-one round trip rather than one query per name.
 /// </summary>
 public class AssetBalanceOrdinalLockExtensionsTests

@@ -35,8 +35,8 @@
         }),
     });
     // Cached references: jQuery-UI tab containers, the grid search box, and every
-    // field of the three modals (create, with a category / sub tab each; edit
-    // category; edit sub) plus the anti-forgery input.
+    // field of the four modals (create category / sub, edit category / sub) plus
+    // the anti-forgery input.
     const $createMenuTabs = $("#createMenuTabs");
     const $editCategoryTabs = $("#editCategoryTabs");
     const $editSubCategoryTabs = $("#editSubCategoryTabs");

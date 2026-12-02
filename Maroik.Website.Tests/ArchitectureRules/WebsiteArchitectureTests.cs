@@ -253,9 +253,9 @@ public class WebsiteArchitectureTests
     ///   keys on. A POST action without it is silently dropped from both the role map and the
     ///   anonymous allow-list, i.e. unreachable.</item>
     ///   <item>Unless it lives on <c>AccountController</c> (the anonymous self-service surface, handled
-    ///   by <c>AuthorizationFilter._anonymousAccountPostActions</c>), it needs at least one
+    ///   by <c>AuthorizationFilter.AnonymousAccountPostActions</c>), it needs at least one
     ///   <c>[RequiredHttpPostAccess(Role = ...)]</c> with a non-empty role — without it the action
-    ///   appears in no role's <c>AuthorizationFilter._postActionRoles</c> entry and every logged-in caller is denied.</item>
+    ///   appears in no role's <c>PostActionRoles</c> entry and every logged-in caller is denied.</item>
     /// </list>
     ///
     /// This is a build-time backstop: the runtime failure mode is a silent "redirect to Dashboard",

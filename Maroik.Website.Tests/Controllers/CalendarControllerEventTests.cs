@@ -60,8 +60,8 @@ public class CalendarControllerEventTests(MaroikWebApplicationFactory factory)
             ("EndDate", endDate),
             ("Location", "Somewhere"),
             // "Status" carries a real DB CHECK constraint restricting it to "Busy"/"Free" —
-            // anything else (e.g. "Confirmed") is refused by the domain (CalendarEventStatuses,
-            // "Event status is not a recognized value.") before it reaches the database.
+            // anything else (e.g. "Confirmed") is silently rejected by CreateCalendarEventAsync's
+            // catch-all as "Input is invalid".
             ("Status", "Busy"));
     }
 

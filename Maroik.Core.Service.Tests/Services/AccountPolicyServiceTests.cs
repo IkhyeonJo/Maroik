@@ -5,14 +5,18 @@ using Maroik.Core.Domain.Primitives;
 namespace Maroik.Core.Service.Tests.Services;
 
 /// <summary>
-/// Unit tests for <see cref="AccountPolicyService"/> — who sees local time, the admin nickname
-/// set, the password byte limit and why a session ended. (The owner / owner-or-admin rules that
-/// gate edit/delete affordances are <c>BoardPolicyService</c>'s, tested in <c>BoardPolicyServiceTests</c>.)
+/// Unit tests for <see cref="AccountPolicyService"/> — the owner / owner-or-admin
+/// authorization rules used to gate edit/delete UI affordances for board posts, comments,
+/// and private notes.
 /// </summary>
 public class AccountPolicyServiceTests
 {
     /// <summary>The service under test.</summary>
     private readonly AccountPolicyService _sut = new();
+
+    // -- IsOwner ----------------------------------------------------------------
+
+    // -- IsOwnerOrAdmin -----------------------------------------------------------
 
     // -- SeesLocalTime ------------------------------------------------------------
 
@@ -50,7 +54,7 @@ public class AccountPolicyServiceTests
 
     // -- GetAdminNicknames -------------------------------------------------------
 
-    /// <summary>Get admin nicknames returns only admin nicknames.</summary>
+    /// <summary>To admin nickname set returns only admin nicknames.</summary>
     [Fact]
     public void GetAdminNicknames_ReturnsOnlyAdminNicknames()
     {
@@ -68,7 +72,7 @@ public class AccountPolicyServiceTests
         ], result);
     }
 
-    /// <summary>Get admin nicknames excludes admins with null or empty nickname.</summary>
+    /// <summary>To admin nickname set excludes admins with null or empty nickname.</summary>
     [Fact]
     public void GetAdminNicknames_ExcludesAdminsWithNullOrEmptyNickname()
     {
@@ -86,7 +90,7 @@ public class AccountPolicyServiceTests
         ], result);
     }
 
-    /// <summary>Get admin nicknames empty collection returns empty set.</summary>
+    /// <summary>To admin nickname set empty collection returns empty set.</summary>
     [Fact]
     public void GetAdminNicknames_EmptyCollection_ReturnsEmptySet()
     {

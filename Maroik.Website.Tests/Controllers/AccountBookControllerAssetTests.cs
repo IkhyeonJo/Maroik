@@ -193,10 +193,11 @@ public class AccountBookControllerAssetTests(MaroikWebApplicationFactory factory
     /// <summary>
     /// Renaming an asset that has a linked Income row succeeds, and the Income row's
     /// <c>DepositMyAssetProductName</c> follows automatically. <c>Income_fk_0</c> (like the
-    /// other five Asset foreign keys) is declared <c>ON UPDATE CASCADE</c> in the real schema
+    /// other three Asset foreign keys) is declared <c>ON UPDATE CASCADE</c> in the real schema
     /// (<c>Maroik.DB/.../Debugging/Init.sql</c>), so Postgres itself renames every referencing
-    /// row the moment the Asset's ProductName changes — <c>AssetService.UpdateAsync</c> therefore
-    /// makes no cascade call of its own, for Income/FixedIncome or Expenditure/FixedExpenditure.
+    /// row the moment the Asset's ProductName changes — <c>AssetService.UpdateAsync</c>'s own
+    /// cascade calls for Expenditure/FixedExpenditure are consequently redundant (the DB already
+    /// did it) but harmless, and Income/FixedIncome need no equivalent C# call at all.
     /// (An earlier version of this test, run against a schema built from EF's
     /// <c>EnsureCreated()</c> instead of the real init script, wrongly concluded this was
     /// broken — EF's Fluent API config omits the <c>ON UPDATE CASCADE</c> clause, so

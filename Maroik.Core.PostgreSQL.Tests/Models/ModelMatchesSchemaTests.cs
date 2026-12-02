@@ -11,7 +11,7 @@ namespace Maroik.Core.PostgreSQL.Tests.Models;
 /// The hand-maintained EF Core model (<see cref="ApplicationDbContext"/>) against the real database schema created by the repository's
 /// init script: every mapped table and column exists with a compatible type and no NULL the model cannot read, the key columns are the tables'
 /// primary keys, every mapped relationship has its foreign key, and no table or required column is left unmapped (an unmapped NOT NULL
-/// column without a default would make every insert fail). Run against the init script by the concrete class <see cref="ModelMatchesDebuggingSchemaTests"/>.
+/// column without a default would make every insert fail). Run against the init script by the concrete class below.
 /// </summary>
 public abstract class ModelMatchesSchemaTests(SchemaDatabaseFixture database)
 {
@@ -387,7 +387,7 @@ public abstract class ModelMatchesSchemaTests(SchemaDatabaseFixture database)
         Assert.True(missing.Count == 0, "unique indexes in the model but not in the database: " + string.Join(", ", missing.Select(m => $"{m.Table}.{m.Index}")));
     }
 
-    /// <summary>The model can be queried end to end: selecting every mapped column of each table queried below works (no missing / misspelled column).</summary>
+    /// <summary>The model can be queried end to end: selecting every mapped column of every table works (no missing / misspelled column).</summary>
     [Fact]
     public async Task EveryEntity_CanBeQueried()
     {

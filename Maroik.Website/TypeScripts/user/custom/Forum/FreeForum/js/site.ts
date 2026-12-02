@@ -32,8 +32,8 @@
     // only. Required: there is no safe client-side default (a copy of the server's would drift).
     const maxFileSize = parseJson(fieldValue($("#maxAttachedFileSizeBytes")), check.number, "#maxAttachedFileSizeBytes");
     const $__RequestVerificationToken = $("input[name=\"__RequestVerificationToken\"]");
-    // Cached element references. Many exist only on one sub-view; jQuery calls on an
-    // empty set do nothing, and `.length` is checked where the code must know.
+    // Cached element references. Many exist only on one sub-view, so `.length` is
+    // checked before use.
     const $writeBoardContent = $("#writeBoardContent");
     const $editBoardContent = $("#editBoardContent");
     const $searchType = $("#searchType");
@@ -89,7 +89,8 @@
         });
     }
 
-    // Only the Summernote UI language is needed here, read with `fieldValue` (a missing input throws).
+    // Only the Summernote UI language is needed here (asserted `Record<string, string>`: each
+    // holds a string, which `.val()` types as a wider union).
     const localizer = {
         IETFLanguageTag: fieldValue($("#localizerIETFLanguageTag"))
     };
@@ -527,7 +528,7 @@
         }
     });
 
-    // Per-comment delete links (one per comment, hence the class selector).
+    // Per-comment delete links (a NodeList, hence the class selector).
     $(".aFreeForumDeleteComment").off("click").on("click", function(event) {
         event.preventDefault();
         DeleteComment(attribute($(this), "data-commentId"), attribute($(this), "data-detailBoardId"), attribute($(this), "data-detailCurrentPage"));
@@ -582,7 +583,7 @@
             $detailBoardContent.show();
         } else if ($editBoardContent.length > 0 && $divEditBoardContent.is(":hidden")) {
             // Edit view: same rehydration, but the HTML lives inside Summernote
-            // (`.summernote("code")` gets/sets it) rather than a plain element.
+            // (`Summernote('code')` gets/sets it) rather than a plain element.
             const parser = new DOMParser();
             const htmlDoc = parser.parseFromString($editBoardContent.summernote("code"), "text/html");
 

@@ -110,8 +110,9 @@
         return values;
     }
 
-    // Localized month / day names for the datepicker plus the two extra button captions, each
-    // read with `fieldValue` from a hidden input the view rendered (a missing input throws).
+    // Localized month / day names for the datepicker plus the two extra button captions (asserted
+    // `Record<string, string>`: each holds a string, which `.val()` types as a wider union);
+    // `PrevText` / `NextText` are read PascalCase to match the keys.
     const localizer = {
         PrevText: fieldValue($("#localizerPrevText")),
         NextText: fieldValue($("#localizerNextText")),
@@ -489,7 +490,7 @@
         return undefined;
     }
 
-    /** Edit-fixed-income modal submit: same shape as `CreateFixedIncome` plus `Id` and `Unpunctuality`. */
+    /** Edit-fixed-income modal submit: same shape as `CreateFixedIncome` plus `ID` and `Unpunctuality`. */
     function UpdateFixedIncome() {
 
         if (!$formEditFixedIncome.valid()) {

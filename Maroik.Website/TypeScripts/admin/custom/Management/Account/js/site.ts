@@ -7,8 +7,7 @@
  * `AccountBook/Asset` for the fullest commentary):
  *
  *   • MvcGrid raises native `CustomEvent`s on `document` (`rowclick`,
- *     `reloadstart/end/fail`, `gridconfigure`) — the handlers take a
- *     `JQuery.TriggeredEvent` and check `e.detail` with `conform`.
+ *     `reloadstart/end/fail`, `gridconfigure`) — handled with `e: any` / `e.detail`.
  *   • The selected row is tracked only by the `selectedRowColor` CSS class on
  *     one `.clsGridRow`; the identity key here is the account e-mail
  *     (`data-email`).
@@ -171,8 +170,8 @@
      * Opens the edit modal for the selected account. Reads the selection from
      * the row CSS class, aborts with a toast if none is selected, fetches the
      * record (`IsAccountExists`) and fills the form. The e-mail is the identity
-     * key; the boolean flags (locked / confirmed / agreed / deleted / scan
-     * disabled) map to checkboxes.
+     * key; the boolean flags (locked / confirmed / agreed / deleted) map to
+     * checkboxes.
      *
      * @param errorMessageSelectGridRow localized "pick a row first" text from a `data-*` attribute.
      */

@@ -4,7 +4,7 @@ import { loadSite, hidden, antiForgery, present, stubPlugin, successOf, formData
 // wwwroot/user/custom/FileManager/UserIndex/js/site.js — the File Manager ("My Drive"): the jsTree folder tree, the grid / list of
 // items, selection, drag and drop, and the chunked upload with its name-conflict dialog.
 
-/** The page shell, as UserIndex.cshtml renders it (localized texts as short English templates so assertions can see them). */
+/** The page shell, as UserIndex.cshtml renders it (localized texts as "L:<key>" so assertions can see them). */
 function fixture(maxScanWaitMilliseconds = 960000): string {
     const texts: Record<string, string> = {
         MyDrive: "My Drive", ItemCount: "{0} items", SelectedCount: "{0} selected", EmptyFolder: "Empty", NoResults: "Nothing",

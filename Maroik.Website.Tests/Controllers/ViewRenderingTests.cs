@@ -18,9 +18,9 @@ namespace Maroik.Website.Tests.Controllers;
 
 /// <summary>
 /// Razor views whose optional parts only render for particular data or modes: the dashboard's settings card (needs assets in
-/// more than one currency and a span of years), the top bar's notification entries (need due fixed schedules) and
-/// the MVC Grid table template in the Excel filter mode no page of the site uses and with the multi-choice filter no site grid
-/// uses (its header mode is not rendered here: the library's template throws for a header-mode column that has no applied filter, and no site grid uses that mode).
+/// more than one currency and a span of years), the top bar's notification entries (need due fixed schedules), the
+/// access-denied page (the authorization filter always redirects away from it, so it is rendered with that filter removed) and
+/// the MVC Grid table template in the Excel filter mode no page of the site uses (its header mode is not rendered here: the library's template throws for a header-mode column that has no applied filter, and no site grid uses that mode).
 /// </summary>
 [Collection("Website Integration")]
 public class ViewRenderingTests(MaroikWebApplicationFactory factory)
@@ -112,7 +112,7 @@ public class ViewRenderingTests(MaroikWebApplicationFactory factory)
         Assert.Contains("href=\"/Notice/FixedExpenditure\" class=\"dropdown-item\"", html, StringComparison.Ordinal);
     }
 
-    // -- the MVC Grid table template in the filter mode and filter type the site's own grids do not use ---------------
+    // -- the MVC Grid table template in the filter modes the site's own grids do not use ---------------------------
 
     /// <summary>A grid row with two text columns.</summary>
     private sealed record Row(string Name, string Kind);

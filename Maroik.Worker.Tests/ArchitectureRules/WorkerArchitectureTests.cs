@@ -31,7 +31,7 @@ public class WorkerArchitectureTests
     /// Maroik.Core.Contract.Interfaces. Namespace-based checks alone don't stop a Worker type
     /// from injecting one of these directly — they live in Contract alongside service and
     /// client interfaces, so bypassing the service layer this way doesn't touch
-    /// Maroik.Core.Repository at all and slips past the namespace-based rules below.
+    /// Maroik.Core.Repository at all and slips past the namespace-based rules above.
     /// </summary>
     private static readonly string[] _repositoryInterfaceFullNames =
     [

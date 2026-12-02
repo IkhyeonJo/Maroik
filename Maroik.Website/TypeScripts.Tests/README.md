@@ -62,7 +62,7 @@ TypeScripts.Tests/
 
 **Every `site.js` has exactly one `site.test.ts` at the matching path** (25 of each), and the only
 files that don't mirror a source path are under `_common/`. Each test file builds its own DOM fixture;
-scripts that share behavior (the two board scripts × 2 roles, the grid-CRUD pages, the two
+scripts that share behavior (the two board scripts × 3 roles, the grid-CRUD finance pages, the two
 calendar scripts, the three layouts, the two profile pages) call a shared suite from `_common/` so the
 behavior is asserted once, identically, for each script instead of being copied.
 
@@ -77,13 +77,11 @@ reads the same from any depth. It's declared twice, keep them in sync:
 | Suite                | Used by                                                                       | Asserts                                                                                                              |
 |----------------------|-------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
 | `boardSuite`         | Forum/FreeForum and Management/PrivateNote (user + admin)                     | search, write/edit/delete/comment requests, attachments, image upload, inline-image rehydration, attachment download |
-| `gridCrudSuite`      | AccountBook/{Asset,Income,Expenditure}, Notice/{FixedIncome,FixedExpenditure}, admin Management/Account | row highlight, create/edit/delete round trips, refusals, maturity-date pickers                   |
+| `gridCrudSuite`      | AccountBook/{Asset,Income,Expenditure}, Notice/{FixedIncome,FixedExpenditure} | row highlight, create/edit/delete round trips, refusals, maturity-date pickers                                       |
 | `amountLabelSuite`   | the four finance pages with an amount label                                   | label lookup on the create and edit forms, success / refusal / failure                                               |
-| `amountInputSuite`   | AccountBook/{Asset,Income,Expenditure}, Notice/{FixedIncome,FixedExpenditure} | comma grouping while typing, the stored amount shown the same way in the edit form                                   |
 | `calendarSuite`      | Calendar/{UserIndex,AdminIndex}                                               | reminder validation, create/edit event, my calendars, popup, editors, downloads                                      |
 | `layoutSuite`        | the three `_Layout` scripts                                                   | culture switch, double-submit guard, session-expiry recovery                                                         |
-| `toolkitSuite`       | the three `_Layout` scripts                                                   | the runtime-check toolkit (`window.check`, `onReply`, `fieldValue`, …)                                               |
-| `profileSuite`       | Management/Profile (user + admin)                                             | avatar upload rules, password                                                                                        |
+| `profileSuite`       | Management/Profile (user + admin)                                             | avatar upload rules, time zone, password                                                                             |
 | `missingConfigSuite` | every script that reads server-published constants                            | still initializes when a constant is absent (and no swallowed ready-callback exception)                              |
 
 ---
@@ -93,10 +91,10 @@ reads the same from any depth. It's declared twice, keep them in sync:
 `loadSite(role, feature, page, fixtureHtml, opts?)`:
 
 1. resets `document.body` to `fixtureHtml`,
-2. puts a **real jQuery 3.6.0** on `window` (matching the runtime) + chainable stubs for
-   every vendored plugin the scripts call — `tabs` / `modal` / `tooltip` / `valid` as no-ops,
-   `datepicker` / `summernote` recording their options — and stubs the `toastr`, `MvcGrid`,
-   `FullCalendar`, `moment`, `Chart`, `CodeMirror` globals and `$.datepicker`,
+2. puts a **real jQuery 3.6.0** on `window` (matching the runtime) + chainable no-op
+   stubs for every vendored plugin the scripts call — `tabs` / `modal` / `tooltip` /
+   `datepicker` / `summernote` / `valid` — and stubs the `toastr`, `MvcGrid`,
+   `FullCalendar`, `moment`, `Chart` globals and `$.datepicker`,
 3. captures `$.ajax` calls (`h.ajaxCalls`, `h.lastAjax()`, `h.respond()`),
 4. patches the browser bits jsdom lacks or refuses: `window.location.href`
    (→ `h.navigations`), `HTMLFormElement.submit` (→ `h.submittedForms`), `alert`,
@@ -112,7 +110,7 @@ Returned `SiteHandle`: `$`, `win`, `ajaxCalls` / `respond` / `lastAjax`, `toastr
 asked to do: `calendarOptions` / `calendarInstances` (FullCalendar), `datepickerStatics` (`$.datepicker.setDefaults` /
 `_clearDate` spies), `datepickerInits`,
 `summernoteInits` / `summernoteCalls` (editor callbacks and `code` / `insertNode` calls;
-`opts.summernoteCode` supplies the editor's initial HTML), `codeMirrors` (the formula bar's fake editor).
+`opts.summernoteCode` supplies the editor's initial HTML).
 Also exported: `hidden(id, value)`, `antiForgery`, `hiddenByStyle(el)`,
 `fireNative(target, type, detail)`, and `stubPlugin(h, name, impl)` to replace one jQuery plugin method
 (e.g. `stubPlugin(h, "valid", () => false)`).
@@ -180,12 +178,16 @@ npx vitest run TypeScripts.Tests/user/custom/AccountBook   # a subset
 ```
 
 `npm test` recompiles the `.ts` first (the `pretest` hook) because the suite runs
-the **compiled** `site.js`, then runs Vitest. A successful run ends with a
-`Test Files … passed` / `Tests … passed` summary in which every file and every test passed
-(no `failed` count).
+the **compiled** `site.js`, then runs Vitest. A successful run ends with:
 
-jsdom has no `<canvas>` engine; the harness stubs `HTMLCanvasElement.prototype.getContext` for the
-Chart.js code, so jsdom prints no "Not implemented" warning for it. Only the
+```
+ Test Files  26 passed (26)
+      Tests  1105 passed (1105)
+```
+
+Expect ~30 lines of `Not implemented: HTMLCanvasElement's getContext() ...` to
+scroll past on the way — that is **not a failure**, just jsdom reporting it has
+no `<canvas>` engine for the Chart.js code to use. Only the
 `Test Files … passed` / `Tests … passed` summary matters; a real failure prints
 `FAIL` and names the test file.
 

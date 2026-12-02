@@ -12,7 +12,7 @@ public static class FinanceBreakdownPolicy
     /// <summary>
     /// <paramref name="Total"/> is the sum of every item's amount, whatever its subClass — so a
     /// subClass not otherwise recognized is still counted in the total (and therefore in every
-    /// other subClass's percentage share), and it gets an entry of its own in the two dictionaries like any other.
+    /// other subClass's percentage share), it just has no entry of its own in the two dictionaries.
     /// <paramref name="AmountBySubClass"/> sums amounts per subClass actually present in the input.
     /// <paramref name="PercentageBySubClass"/> is each subClass's share of <paramref name="Total"/>
     /// as 0-100 (empty when <paramref name="Total"/> is zero, avoiding a division by zero).

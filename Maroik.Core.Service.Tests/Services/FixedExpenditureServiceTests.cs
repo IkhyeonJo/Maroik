@@ -10,8 +10,8 @@ namespace Maroik.Core.Service.Tests.Services;
 /// <summary>
 /// Unit tests for <see cref="FixedExpenditureService"/>.
 /// All repository dependencies are replaced with Moq mocks.
-/// Covers fixed-expenditure CRUD, the class / deposit-date / asset checks,
-/// and unpunctuality tracking (the Noticed / Expired flags are not the service's).
+/// Covers fixed-expenditure CRUD, maturity-date expiry detection,
+/// notification-window (Noticed) flag computation, and unpunctuality tracking.
 /// </summary>
 public class FixedExpenditureServiceTests
 {

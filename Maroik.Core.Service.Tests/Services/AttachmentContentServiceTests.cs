@@ -245,7 +245,7 @@ public class AttachmentContentServiceTests
             It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>Verifies that a failed upload is reported as the temporary error, with nothing downloaded.</summary>
+    /// <summary>Verifies that a failed upload short-circuits before attempting the re-download.</summary>
     [Fact]
     public async Task UploadSummernoteImageAsync_ReturnsFail_WhenUploadFails()
     {

@@ -519,7 +519,7 @@ public class AccountRegistrationService(
     /// and returns a failure result; on success, marks <see cref="AccountMessage.VerifyEmail"/>
     /// (unless <paramref name="setVerifyEmailMessageOnSuccess"/> is false — the newly-created-account
     /// caller already set a more specific message and doesn't need it overwritten) before returning
-    /// a success result. Shared by <see cref="RegisterAsync"/> (its new-account and unconfirmed-replacement branches) and
+    /// a success result. Shared by <see cref="RegisterAsync"/> (both branches) and
     /// <see cref="ResendConfirmationEmailAsync"/>, which otherwise repeated this send/persist/report
     /// sequence three times with the same failure modes to keep in sync. <paramref name="registrationToken"/> is the token
     /// the mail carries; the account holds only its hash.
