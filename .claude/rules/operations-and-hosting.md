@@ -54,3 +54,6 @@ that specific change. Check every candidate review finding in this area against 
   Cloudflare R2 bucket (since 2026-12-12, owner's request; it replaced the external drive) with one curl PUT (SigV4, curl 7.87+), the keys read straight from
   `.env.prod` (`R2_*`, passed to no container). The script never deletes in the bucket: retention is the bucket's Object Lifecycle
   rule. A lost server loses up to a day of data; that is the accepted trade-off.
+- The archive goes to R2 unencrypted, `.env.prod` and the database dump included (owner's decision, 2026-12-12): the
+  Cloudflare account is protected by 2FA, and the R2 token lives only in the server's `.env.prod`, so a leaked token means
+  the server is compromised already and its data with it. Do not propose client-side encryption (age / gpg) of the backup.
