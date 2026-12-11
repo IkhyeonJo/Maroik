@@ -75,13 +75,15 @@ does anything and lists whatever is missing:
 
 | Item | What it is |
 |---|---|
-| `.env.prod` | Passwords and settings: copy `.env.prod.example` and fill in the database, RabbitMQ and SMTP credentials and `TUNNEL_TOKEN` (Cloudflare Zero Trust > Networks > Tunnels > connector token; the tunnel only). |
+| `.env.prod` | Passwords and settings: copy `.env.prod.example` and fill in the database, RabbitMQ and SMTP credentials, `TUNNEL_TOKEN` (Cloudflare Zero Trust > Networks > Tunnels > connector token; the tunnel only) and the Cloudflare R2 bucket the backups go to: `R2_ACCOUNT_ID`, `R2_BUCKET` and an R2 API token's `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` (R2 > Manage API tokens, "Object Read & Write"). |
 | `Maroik.DB/PostgreSQL/SQL_Init_Script/Production/Init.sql` | The database the stack starts from: a backup's `pg_dump`, or `Debugging/Init.sql` (same schema, demo data) on a new server. `SQL_Init_Script/SeedDemo.sql` (tracked, shared by both compose files) runs right after it and puts the demo account back to its sample data; other accounts are not touched. |
 | `Maroik.FileStorage/upload/` | Uploaded attachments. Empty is allowed only on a new server: `Deploy.sh` asks first (`ALLOW_EMPTY_UPLOAD=1` skips the question). |
 
 Every backup `Maroik.Crontab/Backup.sh` makes (`Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz`, daily at 04:00) holds exactly these
 three, laid out like the clone, so extracting it into the clone puts each one where `Deploy.sh` looks. Only the newest
-archive is kept, next to the clone (in the clone's parent folder); copying it off the server is up to you.
+archive is kept next to the clone (in the clone's parent folder); each one is also uploaded to the root of the R2 bucket
+(one `curl` PUT; it needs curl 7.87 or newer, i.e. Ubuntu 24.04 or later, which `Deploy.sh` checks). How long R2 keeps
+them is the bucket's Object Lifecycle rule.
 
 Either choice then starts the whole stack, installs the cron jobs (daily backup at 04:00, resource
 monitoring, and with choice 2 the auto deploy) and closes every inbound port but the mode's (80 / 443 for port forwarding,
@@ -91,7 +93,7 @@ on the server or `2` when production should follow GitHub's `main`.
 ### Restore from a backup (a new server, or after losing the old one)
 
 ```bash
-# 1. Clone, then extract a Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz (copied to this server) over the clone:
+# 1. Clone, then extract a Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz (downloaded from the R2 bucket) over the clone:
 #    .env.prod, the Production Init.sql and the uploads land in place
 git clone https://github.com/IkhyeonJo/Maroik.git ~/Maroik
 tar xJf ~/Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz --strip-components=1 -C ~/Maroik
@@ -602,5 +604,5 @@ For issues and questions, please use the GitHub issue tracker.
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## Special Notes
-- Deployment needs a real SMTP account (`ServerSetting__SmtpOptions__*` in `.env.prod`) and, for the Cloudflare Tunnel, its token
-  (`TUNNEL_TOKEN`); `.env.prod.example` lists every setting with dummy values.
+- Deployment needs a real SMTP account (`ServerSetting__SmtpOptions__*` in `.env.prod`), a Cloudflare R2 bucket for the backups
+  (`R2_*`) and, for the Cloudflare Tunnel, its token (`TUNNEL_TOKEN`); `.env.prod.example` lists every setting with dummy values.

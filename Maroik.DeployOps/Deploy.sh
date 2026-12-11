@@ -134,6 +134,10 @@ else
   # The tunnel's token: only the Cloudflare Tunnel needs it.
   [ "$HOSTING" != "tunnel" ] || [ -n "$(env_value TUNNEL_TOKEN)" ] \
     || missing+=(".env.prod: TUNNEL_TOKEN is empty (Cloudflare Zero Trust > Networks > Tunnels > connector token).")
+  # The Cloudflare R2 bucket the daily Backup.sh archive is uploaded to (R2 > Manage API tokens).
+  for key in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
+    [ -n "$(env_value "$key")" ] || missing+=(".env.prod: $key is empty (the Cloudflare R2 bucket Backup.sh uploads to).")
+  done
 fi
 
 if [ ! -s "$SQL_PROD_PATH" ]; then
@@ -281,6 +285,14 @@ if ! sudo docker compose version > /dev/null 2>&1; then
   exit 1
 fi
 COMPOSE="docker compose"
+
+# Backup.sh uploads its archive to Cloudflare R2 with curl's --aws-sigv4. Before curl 7.87 that signing ignores the
+# x-amz-content-sha256 header of an upload and the PUT is refused (403): Ubuntu 24.04's curl (8.5) works, 22.04's (7.81) does not.
+CURL_VERSION=$(curl --version 2>/dev/null | head -1 | cut -d ' ' -f2)
+if [ -z "$CURL_VERSION" ] || [ "$(printf '%s\n' 7.87.0 "$CURL_VERSION" | sort -V | head -1)" != "7.87.0" ]; then
+  echo "[ERROR] curl ${CURL_VERSION:-(not installed)} is too old for the R2 backup upload: Backup.sh needs curl 7.87 or newer (Ubuntu 24.04 or later)."
+  exit 1
+fi
 
 # Set permissions for scripts
 chmod 755 "$REPO_DIR"/Maroik.Crontab/*.sh
