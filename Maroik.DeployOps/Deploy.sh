@@ -134,13 +134,6 @@ else
   # The tunnel's token: only the Cloudflare Tunnel needs it.
   [ "$HOSTING" != "tunnel" ] || [ -n "$(env_value TUNNEL_TOKEN)" ] \
     || missing+=(".env.prod: TUNNEL_TOKEN is empty (Cloudflare Zero Trust > Networks > Tunnels > connector token).")
-  case "$(env_value EXTERNAL_DRIVE_UUID)" in
-    ""|"<CHANGE_ME>") missing+=(".env.prod: EXTERNAL_DRIVE_UUID is empty (the backup drive's UUID: sudo blkid).") ;;
-  esac
-  [ -n "$(env_value EXTERNAL_DRIVE_MOUNT)" ] \
-    || missing+=(".env.prod: EXTERNAL_DRIVE_MOUNT is empty (the folder the backup drive is mounted on).")
-  [ -n "$(env_value BACKUP_BASE_DIR)" ] \
-    || missing+=(".env.prod: BACKUP_BASE_DIR is empty (the backup folder on the external drive).")
 fi
 
 if [ ! -s "$SQL_PROD_PATH" ]; then
@@ -314,48 +307,6 @@ case "$HOSTING" in
   portforward) stale_edges="Maroik.Cloudflared" ;;
   nodomain)    stale_edges="Maroik.Cloudflared Maroik.Caddy" ;;
 esac
-
-# Read external drive configuration from .env.prod
-EXTERNAL_DRIVE_UUID=$(grep "^EXTERNAL_DRIVE_UUID=" "$ENV_PROD_PATH" | cut -d '=' -f2)
-EXTERNAL_DRIVE_MOUNT=$(grep "^EXTERNAL_DRIVE_MOUNT=" "$ENV_PROD_PATH" | cut -d '=' -f2)
-BACKUP_BASE_DIR=$(grep "^BACKUP_BASE_DIR=" "$ENV_PROD_PATH" | cut -d '=' -f2)
-
-# EXTERNAL_DRIVE_MOUNT and BACKUP_BASE_DIR have no default: the preflight at the top requires both in .env.prod.
-
-# Check if external drive UUID is configured
-if [ -z "$EXTERNAL_DRIVE_UUID" ] || [ "$EXTERNAL_DRIVE_UUID" == "<CHANGE_ME>" ]; then
-  echo "[INFO] External drive UUID not configured in .env.prod"
-  exit 1
-else
-  # Create mount point directory
-  sudo mkdir -p "$EXTERNAL_DRIVE_MOUNT"
-
-  # Check if external drive is already mounted
-  if mountpoint -q "$EXTERNAL_DRIVE_MOUNT"; then
-    echo "[INFO] External drive already mounted at $EXTERNAL_DRIVE_MOUNT"
-  else
-    # Try to mount the external drive
-    echo "[INFO] Mounting external drive with UUID: $EXTERNAL_DRIVE_UUID"
-    sudo mount UUID="$EXTERNAL_DRIVE_UUID" "$EXTERNAL_DRIVE_MOUNT"
-
-    # Verify mount succeeded
-    if ! mountpoint -q "$EXTERNAL_DRIVE_MOUNT"; then
-      echo "[ERROR] Failed to mount external drive"
-      echo "[ERROR] Please connect the external drive with UUID: $EXTERNAL_DRIVE_UUID"
-      echo "[ERROR] Check device connection and run: sudo blkid"
-      exit 1
-    fi
-    echo "[INFO] External drive mounted successfully at $EXTERNAL_DRIVE_MOUNT"
-  fi
-
-  if [ -z "$BACKUP_BASE_DIR" ]; then
-    echo "[INFO] BACKUP_BASE_DIR not configured in .env.prod"
-    exit 1
-  fi
-
-  # Create backup directory (Backup.sh stores Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz here)
-  sudo mkdir -p "$BACKUP_BASE_DIR"
-fi
 
 if [ "$MODE" = "github" ]; then
   # The app images CI published for this commit; docker-compose.prod.yml names them ...:${MAROIK_TAG}.

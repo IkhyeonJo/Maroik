@@ -75,15 +75,15 @@ does anything and lists whatever is missing:
 
 | Item | What it is |
 |---|---|
-| `.env.prod` | Passwords and settings: copy `.env.prod.example` and fill in the database, RabbitMQ and SMTP credentials, `TUNNEL_TOKEN` (Cloudflare Zero Trust > Networks > Tunnels > connector token; the tunnel only), `EXTERNAL_DRIVE_UUID` (`sudo blkid`), `EXTERNAL_DRIVE_MOUNT` (the folder the drive is mounted on) and `BACKUP_BASE_DIR`. |
+| `.env.prod` | Passwords and settings: copy `.env.prod.example` and fill in the database, RabbitMQ and SMTP credentials and `TUNNEL_TOKEN` (Cloudflare Zero Trust > Networks > Tunnels > connector token; the tunnel only). |
 | `Maroik.DB/PostgreSQL/SQL_Init_Script/Production/Init.sql` | The database the stack starts from: a backup's `pg_dump`, or `Debugging/Init.sql` (same schema, demo data) on a new server. `SQL_Init_Script/SeedDemo.sql` (tracked, shared by both compose files) runs right after it and puts the demo account back to its sample data; other accounts are not touched. |
 | `Maroik.FileStorage/upload/` | Uploaded attachments. Empty is allowed only on a new server: `Deploy.sh` asks first (`ALLOW_EMPTY_UPLOAD=1` skips the question). |
 
 Every backup `Maroik.Crontab/Backup.sh` makes (`Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz`, daily at 04:00) holds exactly these
-three, laid out like the clone, so extracting it into the clone puts each one where `Deploy.sh` looks. The archives are
-on the backup drive in `BACKUP_BASE_DIR`, and the newest one is also kept next to the clone (in the clone's parent folder).
+three, laid out like the clone, so extracting it into the clone puts each one where `Deploy.sh` looks. Only the newest
+archive is kept, next to the clone (in the clone's parent folder); copying it off the server is up to you.
 
-Either choice then starts the whole stack, mounts the backup drive, installs the cron jobs (daily backup at 04:00, resource
+Either choice then starts the whole stack, installs the cron jobs (daily backup at 04:00, resource
 monitoring, and with choice 2 the auto deploy) and closes every inbound port but the mode's (80 / 443 for port forwarding,
 the chosen port without a domain). In the commands below, answer `1` to build
 on the server or `2` when production should follow GitHub's `main`.
@@ -91,20 +91,14 @@ on the server or `2` when production should follow GitHub's `main`.
 ### Restore from a backup (a new server, or after losing the old one)
 
 ```bash
-# 1. Mount the backup drive to reach the archives (Deploy.sh mounts it for good later; `sudo blkid` shows the UUID)
-sudo mkdir -p /mnt/backup                       # the EXTERNAL_DRIVE_MOUNT of the backup's .env.prod
-sudo mount UUID=<backup drive UUID> /mnt/backup
-ls /mnt/backup/Maroik-Backup/                   # pick the newest Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz
-
-# 2. Clone, then extract the backup over the clone: .env.prod, the Production Init.sql and the uploads land in place
+# 1. Clone, then extract a Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz (copied to this server) over the clone:
+#    .env.prod, the Production Init.sql and the uploads land in place
 git clone https://github.com/IkhyeonJo/Maroik.git ~/Maroik
-tar xJf /mnt/backup/Maroik-Backup/Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz --strip-components=1 -C ~/Maroik
+tar xJf ~/Maroik-Backup-YYYY-MM-DD-HH-MM-SS.tar.xz --strip-components=1 -C ~/Maroik
 
-# 3. Deploy
+# 2. Deploy
 cd ~/Maroik && bash Maroik.DeployOps/Deploy.sh
 ```
-
-On a different machine, check `EXTERNAL_DRIVE_UUID` in the restored `.env.prod` against `sudo blkid` before step 3.
 
 ### First deploy (a new server, no backup)
 
@@ -131,7 +125,7 @@ cd ~/Maroik
 # 1. A fresh backup of the running server (the newest archive is also left next to the clone, in ~)
 bash Maroik.Crontab/Backup.sh
 
-# 2. Take the stack down: containers, volumes (the database too), images and cron jobs; unmounts the backup drive
+# 2. Take the stack down: containers, volumes (the database too), images and cron jobs
 bash Maroik.DeployOps/Undeploy.sh
 
 # 3. Put the backup back in place

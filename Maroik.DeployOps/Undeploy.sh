@@ -37,11 +37,3 @@ sudo crontab -r
 
 # Disable ufw
 sudo ufw disable
-
-# unmount external drive
-if [ -f "$REPO_DIR/.env.prod" ]; then
-    EXTERNAL_DRIVE_MOUNT=$(grep '^EXTERNAL_DRIVE_MOUNT=' "$REPO_DIR/.env.prod" | cut -d '=' -f2)
-    if [ -n "$EXTERNAL_DRIVE_MOUNT" ]; then
-        sudo umount "$EXTERNAL_DRIVE_MOUNT"
-    fi
-fi

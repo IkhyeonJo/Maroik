@@ -50,4 +50,5 @@ that specific change. Check every candidate review finding in this area against 
   (`OnPrepareResponse` `max-age` / `immutable`), even though the `asp-append-version` fingerprints would allow it.
 - `Backup.sh` runs once a day at 04:00 server time (`Maroik.Crontab/InitCron`; since 2026-11-02, owner's decision — it ran hourly
   before). A run copies and xz-compresses the whole upload tree, File Manager included, and can outlast an hour on a large drive;
-  the script has no lock. A lost server loses up to a day of data; that is the accepted trade-off.
+  the script has no lock. Only the newest archive is kept, next to the clone on the server itself: there is no copy to an external
+  drive (removed 2026-12-12, owner's request), so taking it off the server is the owner's job.
