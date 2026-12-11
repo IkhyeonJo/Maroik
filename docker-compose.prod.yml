@@ -25,6 +25,13 @@
 # Deploy.sh choice 1 lays a mode file over this one, by how the site is reached: docker-compose.prod.tunnel.yml (this
 # stack, domain from the answer), docker-compose.prod.portforward.yml (Caddy on 80 / 443 instead of cloudflared) or
 # docker-compose.prod.nodomain.yml (the website published on a port, plain HTTP, no cloudflared).
+#
+# Settings: .env.prod is not handed to the containers whole (no `env_file`). Every compose call passes it as
+# `--env-file .env.prod` (Deploy.sh, AutoDeploy.sh, Undeploy.sh), so its values fill the ${...} below, and each service's
+# `environment:` names only the keys that service reads: the database password reaches PostgreSQL and the apps that
+# connect to it, the SMTP password only the worker (the one that sends mail), TUNNEL_TOKEN only cloudflared, and the
+# backup-drive keys (read by Backup.sh / Deploy.sh straight from the file) no container. A key a service starts reading
+# has to be added to its list here.
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Container log rotation, applied to every service below. Every service logs to stdout (Serilog
@@ -81,8 +88,9 @@ services:
       expose:
         - "5672"                       # AMQP protocol port
         - "15672"                      # management UI (still only on `backend`, not published)
-      env_file:
-        - .env.prod                    # RABBITMQ_DEFAULT_USER / _PASS etc.
+      environment:                     # the broker's account (the apps' ConnectionStrings__RabbitMQ log in with it)
+        - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+        - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
       volumes:
         - rabbitmq-data:/var/lib/rabbitmq
       networks:
@@ -124,8 +132,10 @@ services:
       container_name: Maroik.PostgreSQL
       logging: *default-logging
       restart: unless-stopped
-      env_file:
-        - .env.prod                    # POSTGRES_PASSWORD, POSTGRES_DB=Maroik, ...
+      environment:                     # the superuser and the database the init scripts create
+        - POSTGRES_USER=${POSTGRES_USER}
+        - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+        - POSTGRES_DB=${POSTGRES_DB}
       volumes:
         - datasource:/var/lib/postgresql/data
         - ./Maroik.DB/PostgreSQL/SQL_Init_Script/Production/Init.sql:/docker-entrypoint-initdb.d/Init.sql:ro   # PRODUCTION schema/seed (debug uses .../Debugging)
@@ -152,8 +162,23 @@ services:
           - backend
         expose:
           - "80"                       # visible to cloudflared on `backend`, NOT published to the host
-        env_file:
-          - .env.prod
+        # No SMTP keys (the worker sends the mail; the website only queues it on RabbitMQ) and no ClamAV address (FileStorage
+        # scans). ServerSetting__HostingMode comes from the mode file Deploy.sh lays over this one (unset = Tunnel).
+        environment:
+          - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+          - ASPNETCORE_URLS=${ASPNETCORE_URLS}
+          - ConnectionStrings__DefaultConnection=${ConnectionStrings__DefaultConnection}
+          - ConnectionStrings__Valkey=${ConnectionStrings__Valkey}
+          - ConnectionStrings__RabbitMQ=${ConnectionStrings__RabbitMQ}
+          - ServerSetting__DomainName=${ServerSetting__DomainName}
+          - ServerSetting__MaxLoginAttempt=${ServerSetting__MaxLoginAttempt}
+          - ServerSetting__SessionExpireMinutes=${ServerSetting__SessionExpireMinutes}
+          - ServerSetting__NoticeMaturityDateDay=${ServerSetting__NoticeMaturityDateDay}
+          - ServerSetting__MaxAttachedFileSizeBytes=${ServerSetting__MaxAttachedFileSizeBytes}
+          - ServerSetting__DemoAccountEmail=${ServerSetting__DemoAccountEmail}
+          - ServerSetting__DemoDashboardYear=${ServerSetting__DemoDashboardYear}
+          - ServerSetting__DemoDashboardMonth=${ServerSetting__DemoDashboardMonth}
+          - FileStorage__BaseUrl=${FileStorage__BaseUrl}
         volumes:
           - ./Maroik.Log/:/app/Maroik.Log:rw                       # app writes logs to the host tree
           - dataprotection-keys:/root/.aspnet/DataProtection-Keys  # default key-ring path; unused while Valkey is configured (see the volume note above)
@@ -177,10 +202,12 @@ services:
           - backend
         expose:
           - "80"
-        env_file:
-          - .env.prod
-        environment:
+        environment:                   # no database, broker or SMTP: it only stores files and has ClamAV scan them
+          - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
           - ASPNETCORE_URLS=http://+:80   # bind HTTP only; TLS is not used on the private network
+          - ServerSetting__MaxAttachedFileSizeBytes=${ServerSetting__MaxAttachedFileSizeBytes}   # the website's cap too (FileStorageSetting)
+          - Clamav__Host=${Clamav__Host}
+          - Clamav__Port=${Clamav__Port}
         volumes:
           - ./Maroik.FileStorage/upload/:/app/upload:rw            # uploaded files persisted to the host tree (backed up daily)
           - dataprotection-keys:/root/.aspnet/DataProtection-Keys  # unused: FileStorage does not use Data Protection
@@ -201,8 +228,20 @@ services:
         stop_grace_period: 40s
         networks :
           - backend
-        env_file:
-          - .env.prod
+        environment:                   # the keys WorkerHost reads (a generic host: DOTNET_ENVIRONMENT; no Valkey)
+          - DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT}
+          - ConnectionStrings__DefaultConnection=${ConnectionStrings__DefaultConnection}
+          - ConnectionStrings__RabbitMQ=${ConnectionStrings__RabbitMQ}
+          - ServerSetting__DomainName=${ServerSetting__DomainName}
+          - ServerSetting__DemoAccountEmail=${ServerSetting__DemoAccountEmail}
+          - ServerSetting__SmtpOptions__smtpUserName=${ServerSetting__SmtpOptions__smtpUserName}
+          - ServerSetting__SmtpOptions__smtpPassword=${ServerSetting__SmtpOptions__smtpPassword}
+          - ServerSetting__SmtpOptions__smtpHost=${ServerSetting__SmtpOptions__smtpHost}
+          - ServerSetting__SmtpOptions__smtpPort=${ServerSetting__SmtpOptions__smtpPort}
+          - ServerSetting__SmtpOptions__smtpSsl=${ServerSetting__SmtpOptions__smtpSsl}
+          - ServerSetting__SmtpOptions__fromEmail=${ServerSetting__SmtpOptions__fromEmail}
+          - ServerSetting__SmtpOptions__fromFullName=${ServerSetting__SmtpOptions__fromFullName}
+          - FileStorage__BaseUrl=${FileStorage__BaseUrl}
         volumes:
           - ./Maroik.Log/:/app/Maroik.Log:rw
         depends_on:
@@ -222,8 +261,8 @@ services:
         logging: *default-logging
         restart: unless-stopped
         command: tunnel --no-autoupdate run
-        env_file:
-          - .env.prod
+        environment:
+          - TUNNEL_TOKEN=${TUNNEL_TOKEN}
         networks:
           - backend
         depends_on:

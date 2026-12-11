@@ -304,7 +304,8 @@ fi
 
 # The compose files and the answers for the way the site is reached. Choice 2 runs docker-compose.prod.yml alone (the tunnel,
 # .env.prod's domain), as AutoDeploy.sh does; choice 1 lays the mode's file over it. `sudo env` hands the answers to compose.
-COMPOSE_FILES=(-f "$COMPOSE_PROD_PATH")
+# --env-file: .env.prod fills the ${...} of each service's environment list (the file is not handed to the containers whole).
+COMPOSE_FILES=(--env-file "$ENV_PROD_PATH" -f "$COMPOSE_PROD_PATH")
 [ "$MODE" = "local" ] && COMPOSE_FILES+=(-f "$REPO_DIR/docker-compose.prod.$HOSTING.yml")
 COMPOSE_ENV=(MAROIK_DOMAIN="$MAROIK_DOMAIN" MAROIK_ACME_EMAIL="${MAROIK_ACME_EMAIL:-}" MAROIK_HTTP_PORT="${MAROIK_HTTP_PORT:-}" MAROIK_SITE_URL="${MAROIK_SITE_URL:-}")
 # The edge container of another mode, left from an earlier deploy, would keep the old way in open: remove it.
@@ -360,7 +361,7 @@ if [ "$MODE" = "github" ]; then
   # The app images CI published for this commit; docker-compose.prod.yml names them ...:${MAROIK_TAG}.
   # `sudo env` because sudo drops the caller's environment.
   # shellcheck disable=SC2086  # APP_SERVICES is a space-separated list on purpose
-  sudo env MAROIK_TAG="$MAROIK_TAG" $COMPOSE -f "$COMPOSE_PROD_PATH" pull $APP_SERVICES \
+  sudo env MAROIK_TAG="$MAROIK_TAG" $COMPOSE --env-file "$ENV_PROD_PATH" -f "$COMPOSE_PROD_PATH" pull $APP_SERVICES \
     || { echo "[ERROR] Could not pull the $MAROIK_TAG images. Did the CI publish job push them, and are the packages public?"; exit 1; }
   # shellcheck disable=SC2086  # stale_edges is a space-separated list on purpose
   sudo docker rm -f $stale_edges > /dev/null 2>&1

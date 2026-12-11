@@ -16,6 +16,8 @@
 # The clone is the folder above this script, wherever it was put.
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSE_FILE="$REPO_DIR/docker-compose.prod.yml"
+# Fills the ${...} of each service's environment list in it (the file is not handed to the containers whole).
+ENV_FILE="$REPO_DIR/.env.prod"
 LOG="$REPO_DIR/Maroik.Log/AutoDeploy.log"
 STATE_FILE="$REPO_DIR/.deployed-sha"
 FAILED_FILE="$REPO_DIR/.failed-sha"
@@ -91,8 +93,8 @@ fi
 export MAROIK_TAG="sha-${NEW_SHA:0:12}"
 log "Deploying $NEW_SHA ($MAROIK_TAG, was $CURRENT_SHA)"
 # shellcheck disable=SC2086  # APP_SERVICES is a space-separated list on purpose
-if $COMPOSE -f "$COMPOSE_FILE" pull $APP_SERVICES >> "$LOG" 2>&1 \
-   && $COMPOSE -f "$COMPOSE_FILE" up -d --no-deps $APP_SERVICES >> "$LOG" 2>&1; then
+if $COMPOSE --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull $APP_SERVICES >> "$LOG" 2>&1 \
+   && $COMPOSE --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d --no-deps $APP_SERVICES >> "$LOG" 2>&1; then
   echo "$NEW_SHA" > "$STATE_FILE"
   # The previous deploys' app images are still tagged (sha-<commit>), so a plain `prune` (dangling images only) never
   # removes them: drop every Maroik image no container uses (the label CI puts on them), then the dangling rest.

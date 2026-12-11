@@ -6,10 +6,13 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Bring down the Docker containers defined in docker-compose.prod.yml. MAROIK_TAG only has to be set for the file to
 # parse (its app images have no default tag); `down` removes the containers whatever image they run. --remove-orphans also
 # removes the containers of a mode file Deploy.sh laid over it (Caddy of docker-compose.prod.portforward.yml).
+# .env.prod (when it is still there) fills the ${...} of the services' environment lists; without it compose only warns.
+ENV_FILE_ARGS=()
+[ -f "$REPO_DIR/.env.prod" ] && ENV_FILE_ARGS=(--env-file "$REPO_DIR/.env.prod")
 if sudo docker compose version > /dev/null 2>&1; then
-  sudo env MAROIK_TAG=down docker compose -f "$REPO_DIR/docker-compose.prod.yml" down --remove-orphans
+  sudo env MAROIK_TAG=down docker compose "${ENV_FILE_ARGS[@]}" -f "$REPO_DIR/docker-compose.prod.yml" down --remove-orphans
 else
-  sudo env MAROIK_TAG=down docker-compose -f "$REPO_DIR/docker-compose.prod.yml" down --remove-orphans
+  sudo env MAROIK_TAG=down docker-compose "${ENV_FILE_ARGS[@]}" -f "$REPO_DIR/docker-compose.prod.yml" down --remove-orphans
 fi
 
 # Stop and remove all Docker containers
